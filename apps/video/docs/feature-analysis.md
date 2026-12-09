@@ -104,8 +104,8 @@ phones the rail moves below the main column.
   Events) plus Shows/Movies/Trailers/Contests/Events.
 - **Decided:** adopt the 15 video categories exactly (they are generic
   vocabulary, not protectable branding). Exclude the Shows/Movies commerce
-  surfaces. `/videos/:category` lists per-category videos with the same sort
-  tabs as search.
+  surfaces. `/categories` is a dedicated topic directory. Choose a topic to open
+  its sorted video list at `/categories/:category`; older links still work.
 
 ## 10. Pagination
 

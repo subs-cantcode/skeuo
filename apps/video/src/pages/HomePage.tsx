@@ -4,6 +4,7 @@ import { EmptyState } from '../components/EmptyState';
 import { Pagination } from '../components/Pagination';
 import { SidebarBox } from '../components/SidebarBox';
 import { VideoCard } from '../components/VideoCard';
+import { categoryHref } from '../lib/categoryHref';
 import { formatDate, formatViews, relativeTime } from '../lib/format';
 import { paginate, parsePage } from '../lib/pagination';
 import { sortVideos } from '../lib/sort';
@@ -128,7 +129,7 @@ export function HomePage() {
             <ul className="popular-list">
               {popularByCategory.map(({ category, top }) => (
                 <li key={category} className="popular-list__item">
-                  <Link className="popular-list__category" to={`/videos/${encodeURIComponent(category)}`}>
+                  <Link className="popular-list__category" to={categoryHref(category)}>
                     {category}
                   </Link>
                   {top ? (

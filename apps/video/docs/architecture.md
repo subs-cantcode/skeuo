@@ -52,8 +52,9 @@ src/
   pages/
     HomePage.tsx           Watching Now, Featured, Recent, rails
     SearchPage.tsx         Results + refinements
-    BrowsePage.tsx         /videos and /categories
-    CategoryPage.tsx       /videos/:category with sort tabs
+    BrowsePage.tsx         /videos, the full catalog with sort tabs
+    CategoriesPage.tsx     /categories, the topic directory and counts
+    CategoryPage.tsx       /categories/:category with sort tabs
     WatchPage.tsx          Player, byline, actions, description,
                            playlist adder, comments, related rail
     ChannelPage.tsx        Channel header, stats, four tabs
@@ -133,8 +134,9 @@ because none exists.
 |-------|------|
 | `/` | Homepage (`?page=`) |
 | `/results` | Search (`?q=&sort=&category=&page=`) |
-| `/videos`, `/categories` | Browse (category index + recent) |
-| `/videos/:category` | Category listing (`?sort=&page=`) |
+| `/videos` | All videos (`?sort=&page=`) |
+| `/categories` | Category directory |
+| `/categories/:category` | Category listing (`?sort=&page=`); legacy `/videos/:category` links redirect here |
 | `/watch/:id` | Watch page (`?list=` for a playlist queue) |
 | `/channel/:id` | Channel (`?tab=`) |
 | `/channels` | Channel index |

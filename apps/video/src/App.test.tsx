@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -97,5 +97,44 @@ describe('navigation', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: /Page not found/i }),
     ).toBeInTheDocument();
+  });
+});
+
+describe('video and category browsing', () => {
+  it('keeps Videos focused on the sortable and paginated catalog', async () => {
+    const user = userEvent.setup();
+    await renderAt('/videos');
+    const main = within(screen.getByRole('main'));
+    expect(main.getByRole('heading', { level: 1, name: 'Browse videos' })).toBeInTheDocument();
+    expect(main.queryByRole('list', { name: 'Video categories' })).not.toBeInTheDocument();
+    expect(main.getByRole('link', { name: 'Most viewed' })).toHaveAttribute('aria-current', 'true');
+    await user.click(main.getByRole('link', { name: 'Recently added' }));
+    expect(main.getByRole('link', { name: 'Recently added' })).toHaveAttribute('aria-current', 'true');
+    expect(main.getByRole('link', { name: 'Page 2' })).toHaveAttribute('href', '/videos?sort=newest&page=2');
+  });
+
+  it('lists topics and counts, then keeps Categories selected inside a topic', async () => {
+    const user = userEvent.setup();
+    await renderAt('/categories');
+    const main = within(screen.getByRole('main'));
+    expect(main.getByRole('heading', { level: 1, name: 'Categories' })).toBeInTheDocument();
+    expect(main.queryByRole('group', { name: 'Sort videos' })).not.toBeInTheDocument();
+    const topics = within(main.getByRole('list', { name: 'Video categories' }));
+    const howTo = topics.getByRole('link', { name: /^How to & Style \d+ videos?$/ });
+    expect(howTo).toHaveAttribute('href', '/categories/How%20to%20%26%20Style');
+    await user.click(howTo);
+    expect(await main.findByRole('heading', { level: 1, name: 'How to & Style' })).toBeInTheDocument();
+    expect(main.getByRole('group', { name: 'Sort videos' })).toBeInTheDocument();
+    const primary = within(screen.getByRole('navigation', { name: 'Primary' }));
+    expect(primary.getByRole('link', { name: 'Categories' })).toHaveAttribute('aria-current', 'page');
+    expect(primary.getByRole('link', { name: 'Videos' })).not.toHaveAttribute('aria-current');
+  });
+
+  it('keeps old category URLs working and preserves sorting', async () => {
+    await renderAt('/videos/Music?sort=views');
+    const main = within(screen.getByRole('main'));
+    expect(await main.findByRole('heading', { level: 1, name: 'Music' })).toBeInTheDocument();
+    expect(main.getByRole('link', { name: 'Most viewed' })).toHaveAttribute('aria-current', 'true');
+    expect(main.getByRole('link', { name: 'Newest' })).toHaveAttribute('href', '/categories/Music');
   });
 });

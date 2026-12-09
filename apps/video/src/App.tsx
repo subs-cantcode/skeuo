@@ -1,6 +1,8 @@
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { BrowsePage } from './pages/BrowsePage';
+import { CategoriesPage } from './pages/CategoriesPage';
+import { categoryHref } from './lib/categoryHref';
 import { CategoryPage } from './pages/CategoryPage';
 import { ChannelPage } from './pages/ChannelPage';
 import { ChannelsPage } from './pages/ChannelsPage';
@@ -28,10 +30,18 @@ export function AppRoutes() {
         <Route path="/upload" element={<UploadPage />} />
         <Route path="/signin" element={<SignInPage />} />
         <Route path="/videos" element={<BrowsePage />} />
-        <Route path="/videos/:category" element={<CategoryPage />} />
-        <Route path="/categories" element={<BrowsePage />} />
+        <Route path="/videos/:category" element={<LegacyCategoryRedirect />} />
+        <Route path="/categories" element={<CategoriesPage />} />
+        <Route path="/categories/:category" element={<CategoryPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </Layout>
   );
+}
+
+function LegacyCategoryRedirect() {
+  const { category } = useParams();
+  const { search, hash } = useLocation();
+  if (!category) return <NotFoundPage />;
+  return <Navigate to={categoryHref(category) + search + hash} replace />;
 }

@@ -856,24 +856,35 @@ button {
 
 /* ---------- browse / category ---------- */
 
-.browse-grid {
+.category-directory {
   display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
-  gap: 22px;
-  align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 8px 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
-.category-table {
-  border-top: 1px solid var(--border-soft);
-}
-
-.category-table li {
+.category-directory__link {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 4px 0;
-  border-bottom: 1px solid var(--border-soft);
-  font-size: 12px;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-soft);
+}
+
+.category-directory__link:hover {
+  background: var(--chrome, #f4f4f4);
+}
+
+.category-directory__name {
+  font-weight: bold;
+}
+
+.category-directory__link .meta {
+  flex: none;
 }
 
 .list-tabs {
@@ -2002,7 +2013,6 @@ button {
   .home-grid,
   .watch-layout,
   .two-column,
-  .browse-grid,
   .search-layout,
   .playlist-layout,
   .upload-layout {

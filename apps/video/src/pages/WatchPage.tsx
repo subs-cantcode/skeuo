@@ -1,3 +1,4 @@
+import { categoryHref } from '../lib/categoryHref';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Avatar } from '../components/Avatar';
@@ -295,7 +296,7 @@ export function WatchPage() {
             <div>
               <dt>Category:</dt>
               <dd>
-                <Link to={`/videos/${encodeURIComponent(video.category)}`}>
+                <Link to={categoryHref(video.category)}>
                   {video.category}
                 </Link>
               </dd>

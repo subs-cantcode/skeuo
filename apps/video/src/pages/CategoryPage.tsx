@@ -3,6 +3,7 @@ import { EmptyState } from '../components/EmptyState';
 import { Pagination } from '../components/Pagination';
 import { SortTabs } from '../components/SortTabs';
 import { VideoCard } from '../components/VideoCard';
+import { categoryHref } from '../lib/categoryHref';
 import { plural } from '../lib/format';
 import { paginate, parsePage } from '../lib/pagination';
 import { sortVideos, type VideoSort } from '../lib/sort';
@@ -46,8 +47,8 @@ export function CategoryPage() {
   /** The default ordering needs no query, and sort changes reset pagination. */
   const tabHref = (key: VideoSort) =>
     key === 'newest'
-      ? `/videos/${encodeURIComponent(category)}`
-      : `/videos/${encodeURIComponent(category)}?sort=${key}`;
+      ? categoryHref(category)
+      : `${categoryHref(category)}?sort=${key}`;
 
   return (
     <>
