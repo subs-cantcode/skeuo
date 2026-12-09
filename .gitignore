@@ -26,3 +26,6 @@ skills-lock.json
 # A separate Freebuff project snapshot left in the workspace by an earlier
 # session. Not part of this repository; never commit it.
 skeuo/
+
+# Compiled server modules for the Vercel function.
+apps/video/generated-api/

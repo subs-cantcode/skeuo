@@ -35,4 +35,5 @@ if (process.env.VERCEL === '1' && process.env.VERCEL_ENV === 'preview' &&
   npm(['run','db:migrate'], { ...process.env, DATABASE_MIGRATION_URL: migrationUrl });
 }
 
+npm(['exec','--','tsc','-p','apps/api/tsconfig.hosted.json']);
 npm(['run','build','-w','apps/video']);

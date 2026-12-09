@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {"rootDir": "src", "outDir": "../video/generated-api", "noEmit": false},
+  "include": ["src/hosted.ts"]
+}

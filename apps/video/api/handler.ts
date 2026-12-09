@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { deployedApp } from 'skeuo-api/hosted';
+import { deployedApp } from '../generated-api/hosted.js';
 
 const app = deployedApp();
 
