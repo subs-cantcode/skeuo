@@ -1,4 +1,5 @@
 {
+  "buildCommand": "node scripts/build-preview.mjs",
   "rewrites": [
     {
       "source": "/api/:path*",
