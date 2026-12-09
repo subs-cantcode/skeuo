@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: skeuo
+      POSTGRES_PASSWORD: skeuo
+      POSTGRES_DB: skeuo
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - skeuo-dev-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U skeuo -d skeuo"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+volumes:
+  skeuo-dev-postgres:

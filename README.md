@@ -35,10 +35,9 @@ Decided in the app's docs.
 
 **Just videos. Like the old days.**
 
-Skeuo Video is the first Skeuo application. It is a frontend-only prototype in
-Milestone 1. Every page, link, form, vote, comment, playlist, and simulated
-upload works in the browser. Social data lives in local browser storage, and
-there is no server yet.
+Skeuo Video is the first Skeuo application. The browser prototype now connects to
+a Fastify API for accounts and channels. Social activity and simulated uploads
+still live in browser storage.
 
 ### What works today
 
@@ -56,9 +55,9 @@ there is no server yet.
   Videos / Playlists / Subscribers / About tabs.
 - **Channels index**, **Subscriptions** feed, **Browse** and **Category** pages,
   **Playlists**, **Upload**, **Sign in**, and **Not found** pages.
-- **Local profile** — a name and handle stored in the browser, which unlocks
-  subscriptions, votes, comments, playlists, and uploads. It is **not**
-  authentication: no password, no server, no security claim.
+- **Accounts and channels** — register, sign in and out, and open a persistent
+  public channel. Profiles and sessions use PostgreSQL; comments, votes,
+  subscriptions and playlists remain local to the browser.
 
 All navigation, pagination, and controls are functional. Sample videos are
 openly licensed stand-in clips, and every thumbnail is generated SVG.
@@ -72,33 +71,21 @@ watch-time analytics.
 
 ### Status
 
-Milestone 1 is complete as a browsing experience. Milestone 2 and later will add
-real accounts, storage, and a backend. See [apps/video/docs/architecture.md](apps/video/docs/architecture.md).
+Milestone 2 adds accounts, database-backed profiles, and channels. Real video
+uploads and server-backed social activity are not included.
 
 ## Quick start
 
-Requirements: Node.js 24+ and npm.
+Requirements: Node.js 24+ and npm. See the
+[local and Vercel Preview setup](apps/api/docs/preview.md) for PostgreSQL,
+migrations, and the two development servers.
 
 ```bash
-npm install
-npm run dev      # http://localhost:5173
-npm run build    # typecheck + production bundle in apps/video/dist/
-npm test         # unit and component tests
+npm ci
 npm run typecheck
+npm test
+npm run build
 ```
-
-The `npm run dev` command above starts the video app. You can also run it
-directly:
-
-```bash
-cd apps/video
-npm install
-npm run dev
-```
-
-No environment variables are required for Milestone 1. See
-[apps/video/.env.example](apps/video/.env.example) for the variables later
-milestones will use.
 
 ## Documentation
 
@@ -118,8 +105,8 @@ milestones will use.
 
 - **Milestone 1 — frontend prototype.** Done. Browsing, search, channels,
   playlists, comments, votes, and local uploads work in the browser.
-- **Milestone 2 — accounts and data.** Not started. A real backend with
-  session-based accounts and persistent storage.
+- **Milestone 2 — accounts and data.** Account registration, session-based
+  sign-in and persistent profiles/channels. Preview requires an isolated database.
 - **Milestone 3 — uploads and playback.** Not started. Real file intake,
   transcoding, and poster selection.
 - **Milestone 4 — deployment readiness.** Not started. Moderation, rate limits,
@@ -130,7 +117,7 @@ implemented.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). The short version:
+See [the contribution guide](apps/video/CONTRIBUTING.md). The short version:
 
 ```bash
 npm install

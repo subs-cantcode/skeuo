@@ -1,27 +1,34 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppRoutes } from './App';
 import { AppStoreProvider } from './store/AppStore';
 
-function renderAt(path: string) {
-  return render(
+async function renderAt(path: string) {
+  const view = render(
     <MemoryRouter initialEntries={[path]}>
       <AppStoreProvider>
         <AppRoutes />
       </AppStoreProvider>
     </MemoryRouter>,
   );
+  await act(async () => {});
+  return view;
 }
 
 beforeEach(() => {
   window.localStorage.clear();
+  vi.stubGlobal('fetch', vi.fn(async (url: string) =>
+    new Response(JSON.stringify(url === '/api/auth/me' ? { user: null } : { channels: [] })),
+  ));
 });
 
+afterEach(() => vi.unstubAllGlobals());
+
 describe('navigation', () => {
-  it('renders the homepage with its era-style modules', () => {
-    renderAt('/');
+  it('renders the homepage with its era-style modules', async () => {
+    await renderAt('/');
     expect(
       screen.getByRole('heading', { level: 1, name: /Videos Being Watched Now/i }),
     ).toBeInTheDocument();
@@ -32,7 +39,7 @@ describe('navigation', () => {
 
   it('shows search results for the restored catalog', async () => {
     const user = userEvent.setup();
-    renderAt('/results?q=harbour');
+    await renderAt('/results?q=harbour');
 
     const links = await screen.findAllByRole('link', { name: /Harbour Lights/i });
     expect(links.length).toBeGreaterThan(0);
@@ -46,14 +53,14 @@ describe('navigation', () => {
     ).toBeInTheDocument();
   });
 
-  it('labels fictional entries as demonstration content', () => {
-    renderAt('/watch/v-harbour');
+  it('labels fictional entries as demonstration content', async () => {
+    await renderAt('/watch/v-harbour');
     expect(screen.getByText(/Demonstration entry/i)).toBeInTheDocument();
     expect(screen.getByText(/title, description, duration and/i)).toBeInTheDocument();
   });
 
-  it('shows attribution for the real sample entry', () => {
-    const { container } = renderAt('/watch/v-mdn-flower');
+  it('shows attribution for the real sample entry', async () => {
+    const { container } = await renderAt('/watch/v-mdn-flower');
     const terms = [...container.querySelectorAll('.description__meta dt')].map(
       (node) => node.textContent,
     );
@@ -68,7 +75,7 @@ describe('navigation', () => {
 
   it('renders a channel page from the channel index', async () => {
     const user = userEvent.setup();
-    renderAt('/channels');
+    await renderAt('/channels');
     const link = await screen.findByRole('link', { name: /Northlight Films/i });
     await user.click(link);
     expect(
@@ -76,8 +83,8 @@ describe('navigation', () => {
     ).toBeInTheDocument();
   });
 
-  it('requires a local profile before showing the subscription feed', () => {
-    renderAt('/subscriptions');
+  it('requires an account before showing the subscription feed', async () => {
+    await renderAt('/subscriptions');
     expect(
       screen.getByRole('heading', { level: 1, name: /Subscriptions/i }),
     ).toBeInTheDocument();
@@ -85,8 +92,8 @@ describe('navigation', () => {
     expect(screen.getByText(/Subscriptions are per account/i)).toBeInTheDocument();
   });
 
-  it('falls back to a not-found page for unknown routes', () => {
-    renderAt('/no-such-page');
+  it('falls back to a not-found page for unknown routes', async () => {
+    await renderAt('/no-such-page');
     expect(
       screen.getByRole('heading', { level: 1, name: /Page not found/i }),
     ).toBeInTheDocument();

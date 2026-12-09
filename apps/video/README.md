@@ -15,10 +15,9 @@ creators that you follow, chronological feeds, and pages that end. There is no
 recommendation engine, no infinite scroll, no autoplaying feed, no advertising,
 and no engagement ranking.
 
-**Status: Milestone 1 (frontend).** Everything you can click works, but the
-social data lives in `localStorage` and there is no server yet. Accounts,
-database-backed storage, and real uploads are Milestones 2–3; see
-[docs/architecture.md](docs/architecture.md).
+**Status: Milestone 2 (accounts).** Accounts and channels use a PostgreSQL-backed API.
+Social activity still lives in `localStorage`, and uploads are still simulated.
+See [local and Preview setup](../api/docs/preview.md).
 
 ## What works today
 
@@ -51,7 +50,7 @@ generated SVG. See [THIRD_PARTY.md](THIRD_PARTY.md) and
 
 ## Quick start
 
-Requirements: Node.js 20+ and npm.
+Requirements: Node.js 24+ and npm. Run installation from the monorepo root.
 
 ```bash
 npm install
@@ -61,8 +60,8 @@ npm test         # unit and component tests
 npm run typecheck
 ```
 
-No environment variables are required for Milestone 1. See
-[.env.example](.env.example) for the variables later milestones will use.
+Login and registration require the backend and database. See
+[the setup guide](../api/docs/preview.md).
 
 ## Architecture at a glance
 

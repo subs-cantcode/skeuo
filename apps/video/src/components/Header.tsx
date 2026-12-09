@@ -1,15 +1,28 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { accountErrorMessage } from '../lib/accountApi';
 import { useStore } from '../store/AppStore';
 import { Logo } from './Logo';
 
 /** Utility row: brand, search, account. Search works from every page. */
 export function Header() {
-  const { profile, signOut, toast } = useStore();
+  const { profile, signOut, toast, authPending } = useStore();
   const [params] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
   const [query, setQuery] = useState(params.get('q') ?? '');
+  const [signingOut, setSigningOut] = useState(false);
+  const signOutNow = async () => {
+    setSigningOut(true);
+    try {
+      await signOut();
+      toast('Signed out. Your on-device library is available when you sign in again.', 'info');
+    } catch (error) {
+      toast(accountErrorMessage(error), 'error');
+    } finally {
+      setSigningOut(false);
+    }
+  };
 
   useEffect(() => {
     if (location.pathname === '/results') setQuery(params.get('q') ?? '');
@@ -43,14 +56,14 @@ export function Header() {
           </button>
         </form>
         <div className="account">
-          {profile ? (
+          {authPending ? <span className="account__links" role="status">Checking sign-in…</span> : profile ? (
             <details className="account__menu">
               <summary className="account__summary">
                 Signed in as <strong>{profile.name}</strong>
               </summary>
               <ul className="account__list">
                 <li>
-                  <Link to="/channel/me">My channel</Link>
+                  <Link to={'/channel/' + profile.handle}>My channel</Link>
                 </li>
                 <li>
                   <Link to="/playlists">My playlists</Link>
@@ -62,10 +75,8 @@ export function Header() {
                   <button
                     type="button"
                     className="link-button"
-                    onClick={() => {
-                      signOut();
-                      toast('Signed out. Your local Skeuo Video library is still in this browser.', 'info');
-                    }}
+                    onClick={() => void signOutNow()}
+                    disabled={signingOut}
                   >
                     Sign out
                   </button>

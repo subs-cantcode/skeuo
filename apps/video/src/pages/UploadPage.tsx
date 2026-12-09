@@ -59,7 +59,7 @@ export function UploadPage() {
         <SignInPrompt next="/upload">
           <p>
             Uploading required an account in 2009, and it still does here. Sign in
-            with a local profile to continue.
+            to continue.
           </p>
         </SignInPrompt>
       </>
@@ -112,7 +112,7 @@ export function UploadPage() {
             id: `local-${Date.now()}`,
             title: title.trim(),
             description: description.trim() || 'No description was provided.',
-            channelId: 'me',
+            channelId: profile.handle,
             category: category as Category,
             tags: parseTags(tags),
             durationSec: Math.round(duration),
@@ -145,7 +145,7 @@ export function UploadPage() {
 
       <div className="notice notice--static">
         <p>
-          <strong>No server yet.</strong> The file stays in this tab, is never
+          <strong>Local draft only.</strong> The file stays in this tab, is never
           uploaded anywhere, and its progress bar is simulated. On this page the
           checks mirror the server rules that Milestone 3 will enforce: MP4, WebM,
           Ogg or QuickTime, up to {formatBytes(MAX_UPLOAD_BYTES)}.

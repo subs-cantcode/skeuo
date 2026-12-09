@@ -7,10 +7,12 @@
   "license": "MIT",
   "scripts": {
     "dev": "npm run dev --workspace=apps/video",
-    "build": "npm run build --workspace=apps/video",
+    "build": "npm run build --workspace=apps/video && npm run build -w apps/api",
     "preview": "npm run preview --workspace=apps/video",
-    "typecheck": "npm run typecheck --workspace=apps/video",
-    "test": "npm run test --workspace=apps/video"
+    "typecheck": "npm run typecheck --workspace=apps/video && npm run typecheck -w apps/api",
+    "test": "npm run test --workspace=apps/video && npm run test -w apps/api",
+    "dev:api": "npm run dev -w apps/api",
+    "db:migrate": "npm run db:migrate -w apps/api"
   },
   "workspaces": [
     "apps/*"

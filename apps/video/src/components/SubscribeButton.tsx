@@ -10,7 +10,7 @@ interface SubscribeButtonProps {
  * Subscribe/unsubscribe. The era required an account for this, so signed-out
  * visitors get an honest sign-in link carrying a return path.
  *
- * This runs against a local profile in Milestone 1; it is not authentication.
+ * Accounts are signed in via the server. Subscriptions remain on-device.
  */
 export function SubscribeButton({ channelId, small = false }: SubscribeButtonProps) {
   const { profile, isSubscribed, toggleSubscribe, toast, getChannel } = useStore();
@@ -29,6 +29,8 @@ export function SubscribeButton({ channelId, small = false }: SubscribeButtonPro
       </Link>
     );
   }
+
+  if (channel?.registered && channel.handle === profile.handle) return null;
 
   const handleClick = () => {
     toggleSubscribe(channelId);

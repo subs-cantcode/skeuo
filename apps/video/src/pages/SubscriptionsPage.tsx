@@ -21,7 +21,7 @@ export function SubscriptionsPage() {
         <h1 className="page-title">Subscriptions</h1>
         <div className="panel panel--narrow">
           <p>
-            Subscriptions are per account. Sign in with a local profile to follow
+            Subscriptions are per account on this device. Sign in to follow
             channels and keep a feed of their uploads.
           </p>
           <p className="panel__actions">

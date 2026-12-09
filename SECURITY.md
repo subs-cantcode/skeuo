@@ -2,21 +2,17 @@
 
 ## Supported versions
 
-Currently, only the latest commit on `main` is supported. Older versions are
-not receive security updates.
+Currently, only the latest commit on `main` is supported. Older versions do not
+receive security updates.
 
 ## Reporting a vulnerability
 
 Skeuo is an independent open-source project. If you find a security issue,
 please report it privately rather than opening a public issue.
 
-For now, the application is a frontend-only prototype, so its practical attack
-surface is limited to the browser bundle and any local browser storage it uses.
-Report browser-side issues (for example, stored-data handling or XSS-prone
-patterns) through the project's private contact route if one exists, or open a
-private security advisory on the repository if that feature is available.
-
-Once a backend exists, reports should include:
+Report browser, API, and account issues through the project's private contact
+route if one exists, or open a private security advisory on the repository if
+that feature is available. Please include:
 
 - What you found
 - The affected component or endpoint
@@ -30,7 +26,7 @@ infrastructure.
 
 The project aims to handle, at minimum:
 
-- Input validation on both client and server once a server exists
+- Input validation on both client and server
 - Authentication and session handling
 - Authorization for every mutation
 - Safe handling of uploaded files

@@ -7,7 +7,7 @@ import { useStore } from '../store/AppStore';
 
 export function ChannelsPage() {
   usePageTitle('Channels');
-  const { channels, videos, isSubscribed } = useStore();
+  const { channels, videos, isSubscribed, channelsUnavailable } = useStore();
 
   return (
     <>
@@ -20,6 +20,7 @@ export function ChannelsPage() {
         Subscribing adds their uploads to a chronological feed.
       </p>
 
+      {channelsUnavailable ? <p className="meta" role="status">Account channels are currently unavailable. Sample channels are shown below.</p> : null}
       <ul className="channel-list">
         {channels.map((channel) => {
           const count = videos.filter((video) => video.channelId === channel.id).length;

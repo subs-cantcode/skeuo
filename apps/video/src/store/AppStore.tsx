@@ -12,15 +12,12 @@ import { CHANNELS } from '../data/channels';
 import { SEED_COMMENTS } from '../data/comments';
 import { VIDEOS } from '../data/videos';
 import type { Channel, Comment, Playlist, Toast, Video, Vote } from '../types';
+import { accountApi, toChannel, type AccountProfile, type LoginInput, type RegisterInput } from '../lib/accountApi';
 import { loadJson, saveJson } from './persistence';
 
-export interface Profile {
-  name: string;
-  handle: string;
-}
+export type Profile = AccountProfile;
 
-interface PersistedState {
-  profile: Profile | null;
+interface LocalLibrary {
   subscriptions: string[];
   votes: Record<string, Vote>;
   comments: Comment[];
@@ -28,30 +25,20 @@ interface PersistedState {
   drafts: Video[];
 }
 
-const LOCAL_CHANNEL_ID = 'me';
-const STORAGE_KEY = 'skeuo.video.state.v1';
-
-/** Local channel record for the signed-in profile. */
-export function localChannel(profile: Profile): Channel {
-  return {
-    id: LOCAL_CHANNEL_ID,
-    name: profile.name,
-    handle: profile.handle,
-    bio: 'This is your local profile for Skeuo Video. It lives in this browser only until accounts arrive in Milestone 2.',
-    joined: new Date().toISOString().slice(0, 10),
-    country: 'Not set',
-    website: '',
-    themeColor: '#4a4f57',
-    subscribers: 0,
-    channelViews: 0,
-    videosWatched: 0,
-  };
+interface ActiveState extends LocalLibrary {
+  profile: Profile | null;
 }
 
-function readState(): PersistedState {
-  const stored = loadJson<Partial<PersistedState>>(STORAGE_KEY, {});
+const STORAGE_KEY = 'skeuo.video.library.v2';
+
+function libraryKey(profile: Profile | null): string {
+  return STORAGE_KEY + ':' + (profile ? 'account:' + profile.id : 'guest');
+}
+
+function readState(profile: Profile | null = null): ActiveState {
+  const stored = loadJson<Partial<LocalLibrary>>(libraryKey(profile), {}) ?? {};
   return {
-    profile: stored.profile ?? null,
+    profile,
     subscriptions: Array.isArray(stored.subscriptions) ? stored.subscriptions : [],
     votes: stored.votes ?? {},
     comments: Array.isArray(stored.comments) ? stored.comments : [],
@@ -67,7 +54,10 @@ function readState(): PersistedState {
   };
 }
 
-interface StoreValue extends PersistedState {
+interface StoreValue extends ActiveState {
+  authPending: boolean;
+  authUnavailable: boolean;
+  channelsUnavailable: boolean;
   videos: Video[];
   channels: Channel[];
   ownChannel: Channel | null;
@@ -75,8 +65,9 @@ interface StoreValue extends PersistedState {
   getVideo: (id: string) => Video | undefined;
   commentsFor: (videoId: string) => Comment[];
   isSubscribed: (channelId: string) => boolean;
-  signIn: (profile: Profile) => void;
-  signOut: () => void;
+  signIn: (input: LoginInput) => Promise<void>;
+  register: (input: RegisterInput) => Promise<void>;
+  signOut: () => Promise<void>;
   toggleSubscribe: (channelId: string) => void;
   setVote: (videoId: string, vote: Vote) => void;
   addComment: (videoId: string, body: string) => boolean;
@@ -98,14 +89,48 @@ interface StoreValue extends PersistedState {
 const StoreContext = createContext<StoreValue | null>(null);
 
 export function AppStoreProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<PersistedState>(readState);
+  const [state, setState] = useState<ActiveState>(() => readState());
+  const [authPending, setAuthPending] = useState(true);
+  const [authUnavailable, setAuthUnavailable] = useState(false);
+  const [channelsUnavailable, setChannelsUnavailable] = useState(false);
+  const [accountChannels, setAccountChannels] = useState<Channel[]>([]);
+  const authChange = useRef(0);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const toastId = useRef(0);
   const timers = useRef<number[]>([]);
 
   useEffect(() => {
-    saveJson(STORAGE_KEY, state);
+    const { profile, ...library } = state;
+    saveJson(libraryKey(profile), library);
   }, [state]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const version = authChange.current;
+    accountApi.me(controller.signal).then(({ user }) => {
+      if (!controller.signal.aborted && authChange.current === version) {
+        setState((current) => user ? readState(user) : current);
+      }
+    }).catch(() => {
+      if (!controller.signal.aborted && authChange.current === version) setAuthUnavailable(true);
+    }).finally(() => {
+      if (!controller.signal.aborted && authChange.current === version) setAuthPending(false);
+    });
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    accountApi.channels(controller.signal).then((channels) => {
+      if (!controller.signal.aborted) {
+        setAccountChannels(channels);
+        setChannelsUnavailable(false);
+      }
+    }).catch(() => {
+      if (!controller.signal.aborted) setChannelsUnavailable(true);
+    });
+    return () => controller.abort();
+  }, [state.profile?.id]);
 
   useEffect(
     () => () => {
@@ -130,14 +155,18 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   );
 
   const ownChannel = useMemo(
-    () => (state.profile ? localChannel(state.profile) : null),
-    [state.profile],
+    () => state.profile
+      ? accountChannels.find((channel) => channel.handle === state.profile?.handle) ?? toChannel(state.profile)
+      : null,
+    [state.profile, accountChannels],
   );
 
-  const channels = useMemo(
-    () => (ownChannel ? [ownChannel, ...CHANNELS] : CHANNELS),
-    [ownChannel],
-  );
+  const channels = useMemo(() => {
+    const byId = new Map(CHANNELS.map((channel) => [channel.id, channel]));
+    for (const channel of accountChannels) if (!byId.has(channel.id)) byId.set(channel.id, channel);
+    if (ownChannel && !byId.has(ownChannel.id)) byId.set(ownChannel.id, ownChannel);
+    return [...byId.values()];
+  }, [ownChannel, accountChannels]);
 
   const videos = useMemo(
     () => [...state.drafts, ...VIDEOS],
@@ -145,8 +174,8 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   );
 
   const getChannel = useCallback(
-    (id: string) => channels.find((channel) => channel.id === id),
-    [channels],
+    (id: string) => id === 'me' ? ownChannel ?? undefined : channels.find((channel) => channel.id === id),
+    [channels, ownChannel],
   );
 
   const getVideo = useCallback(
@@ -167,13 +196,27 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     [state.subscriptions],
   );
 
-  const signIn = useCallback((profile: Profile) => {
-    setState((current) => ({ ...current, profile }));
+  const updateSession = useCallback((profile: Profile | null) => {
+    authChange.current += 1;
+    setState((current) => current.profile?.id === profile?.id ? { ...current, profile } : readState(profile));
+    setAuthPending(false);
+    setAuthUnavailable(false);
   }, []);
 
-  const signOut = useCallback(() => {
-    setState((current) => ({ ...current, profile: null }));
-  }, []);
+  const signIn = useCallback(async (input: LoginInput) => {
+    const { user } = await accountApi.login(input);
+    updateSession(user);
+  }, [updateSession]);
+
+  const register = useCallback(async (input: RegisterInput) => {
+    const { user } = await accountApi.register(input);
+    updateSession(user);
+  }, [updateSession]);
+
+  const signOut = useCallback(async () => {
+    await accountApi.logout();
+    updateSession(null);
+  }, [updateSession]);
 
   const toggleSubscribe = useCallback((channelId: string) => {
     setState((current) => {
@@ -339,6 +382,9 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   // memo here would add a dependency list without preventing any re-render.
   const value: StoreValue = {
     ...state,
+    authPending,
+    authUnavailable,
+    channelsUnavailable,
     videos,
     channels,
     ownChannel,
@@ -347,6 +393,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     commentsFor,
     isSubscribed,
     signIn,
+    register,
     signOut,
     toggleSubscribe,
     setVote,

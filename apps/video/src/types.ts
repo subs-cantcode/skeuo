@@ -30,6 +30,8 @@ export interface Channel {
   subscribers: number;
   channelViews: number;
   videosWatched: number;
+  /** A persistent account channel rather than a fictional seed channel. */
+  registered?: boolean;
 }
 
 export interface Video {

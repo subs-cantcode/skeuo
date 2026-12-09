@@ -1,9 +1,12 @@
+import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Avatar } from '../components/Avatar';
 import { EmptyState } from '../components/EmptyState';
 import { SignInPrompt } from '../components/SignInPrompt';
 import { SubscribeButton } from '../components/SubscribeButton';
 import { VideoCard } from '../components/VideoCard';
+import { AccountApiError, accountApi } from '../lib/accountApi';
+import type { Channel } from '../types';
 import { formatDate, formatSubscribers, plural } from '../lib/format';
 import { sortVideos } from '../lib/sort';
 import { usePageTitle } from '../lib/usePageTitle';
@@ -16,11 +19,29 @@ type Tab = (typeof TABS)[number];
 export function ChannelPage() {
   const { id } = useParams();
   const [params] = useSearchParams();
-  const { getChannel, videos, playlists, profile } = useStore();
+  const { getChannel, videos, playlists, profile, authPending } = useStore();
 
-  // "me" resolves through the store's own channel, which only exists signed in.
-  const channel = id ? getChannel(id) : undefined;
-  usePageTitle(channel ? channel.name : 'Channel not found');
+  const knownChannel = id ? getChannel(id) : undefined;
+  const [lookup, setLookup] = useState<{ id: string; channel?: Channel; unavailable?: boolean }>();
+  const needsLookup = Boolean(id && id !== 'me' && !knownChannel);
+  useEffect(() => {
+    if (!needsLookup || !id) return;
+    const controller = new AbortController();
+    accountApi.channel(id, controller.signal).then((channel) => {
+      if (!controller.signal.aborted) setLookup({ id, channel });
+    }).catch((error: unknown) => {
+      if (!controller.signal.aborted) setLookup({ id, unavailable: !(error instanceof AccountApiError && error.status === 404) });
+    });
+    return () => controller.abort();
+  }, [needsLookup, id]);
+
+  const resolved = lookup?.id === id ? lookup : undefined;
+  const channel = knownChannel ?? resolved?.channel;
+  usePageTitle(channel ? channel.name : 'Channel');
+
+  if ((id === 'me' && authPending) || (needsLookup && !resolved)) {
+    return <p className="panel" role="status">Loading channel…</p>;
+  }
 
   if (id === 'me' && !profile) {
     return (
@@ -28,7 +49,7 @@ export function ChannelPage() {
         <h1 className="page-title">Your channel</h1>
         <SignInPrompt next="/channel/me">
           <p>
-            Sign in with a local profile to create a channel page, upload videos and
+            Sign in to see your channel, create a local video draft and
             comment under a name.
           </p>
         </SignInPrompt>
@@ -36,6 +57,9 @@ export function ChannelPage() {
     );
   }
 
+  if (!channel && resolved?.unavailable) {
+    return <p className="panel" role="alert">This channel could not be loaded. Try again in a moment.</p>;
+  }
   if (!channel) return <NotFoundPage />;
 
   const requestedTab = params.get('tab') as Tab | null;
@@ -156,15 +180,10 @@ export function ChannelPage() {
         <section className="panel">
           <h2 className="box__title">{formatSubscribers(channel.subscribers)}</h2>
           <p>
-            Individual subscriber lists are private, as they were on the original
-            site. This count is a sample figure for the demo catalog.
+            {channel.registered
+              ? 'Shared subscriber counts are not available yet. Subscriptions stay in your browser.'
+              : 'Individual subscriber lists are private. This count is a sample figure for the demo catalog.'}
           </p>
-          {channel.id === 'me' ? (
-            <p className="meta">
-              Your local profile has no subscribers yet because there is no server to
-              record them.
-            </p>
-          ) : null}
         </section>
       ) : null}
 
@@ -186,10 +205,11 @@ export function ChannelPage() {
               <dd>{formatDate(channel.joined)}</dd>
             </div>
           </dl>
-          <p className="meta">
-            Fictional channel created for this open-source demo. Any resemblance to a
-            real creator is unintended.
-          </p>
+          {!channel.registered ? (
+            <p className="meta">
+              Fictional channel created for this open-source demo. Any resemblance to a real creator is unintended.
+            </p>
+          ) : null}
         </section>
       ) : null}
     </>

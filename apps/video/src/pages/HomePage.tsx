@@ -42,9 +42,9 @@ export function HomePage() {
       {noticeOpen ? (
         <div className="notice">
           <p>
-            <strong>Local preview.</strong>   Everything on this page runs in your
-            browser: subscriptions, votes, comments, playlists and uploads are
-            stored locally, not on a server.
+            <strong>Skeuo Video preview.</strong> Accounts and channels are saved on the
+            server. Subscriptions, votes, comments, playlists and upload drafts
+            stay in this browser.
           </p>
           <button
             type="button"
@@ -179,14 +179,14 @@ export function HomePage() {
                 <p className="meta">{formatDate('2026-11-20T12:00:00.000Z')}</p>
                 <p>
                   Browsing, search, channels, playlists, comments and local uploads
-                  work in the browser. Accounts and real storage come next.
+                  work in the browser. Shared media storage comes later.
                 </p>
               </li>
               <li>
-                <p className="news-list__title">Local only, for now</p>
+                <p className="news-list__title">What stays on this device</p>
                 <p>
-                  Your profile, subscriptions, votes, comments, playlists and drafts
-                  live in this browser until a backend arrives.
+                  Your account and channel are saved on the server. Subscriptions, votes,
+                  comments, playlists and drafts remain in this browser.
                 </p>
               </li>
               <li>
