@@ -19,7 +19,7 @@ interface ChannelRecord {
 }
 
 export class AccountApiError extends Error {
-  constructor(public status: number, message: string) {
+  constructor(public status: number, message: string, public code?: string) {
     super(message);
   }
 }
@@ -37,11 +37,13 @@ async function request<T>(path: string, body?: object, signal?: AbortSignal, noC
   if (response.status === 204 && noContent) return undefined as T;
   const payload = await response.json().catch(() => null);
   if (!response.ok || noContent || !payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    const code = typeof payload?.error === 'string' ? payload.error : undefined;
     throw new AccountApiError(
       response.status,
-      response.status < 500 && typeof payload?.message === 'string'
+      (response.status < 500 || code === 'ACCOUNTS_NOT_CONFIGURED') && typeof payload?.message === 'string'
         ? payload.message
         : 'The account service is unavailable. Try again in a moment.',
+      code,
     );
   }
   return payload as T;

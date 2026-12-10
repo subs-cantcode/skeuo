@@ -27,6 +27,13 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('navigation', () => {
+  it('keeps the footer navigation without the Colophon', async () => {
+    await renderAt('/');
+    const footer = within(screen.getByRole('contentinfo'));
+    expect(footer.getByRole('heading', { name: 'Account' })).toBeInTheDocument();
+    expect(footer.queryByRole('heading', { name: 'Colophon' })).not.toBeInTheDocument();
+  });
+
   it('renders the homepage with its era-style modules', async () => {
     await renderAt('/');
     expect(

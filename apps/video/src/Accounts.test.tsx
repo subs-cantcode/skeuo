@@ -117,3 +117,15 @@ it('keeps the guest library separate after signing into an account', async () =>
   const accountVotes = localStorage.getItem('skeuo.video.library.v2:account:' + account.id);
   expect(JSON.parse(String(accountVotes)).votes).toEqual({ 'v-harbour': 'down' });
 });
+
+it('does not collect account details on a deployment without an accounts database', async () => {
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => url === '/api/auth/me'
+    ? response({ error: 'ACCOUNTS_NOT_CONFIGURED', message: 'Accounts are not enabled on this deployment.' }, 503)
+    : response({ channels: [] })));
+  renderAt('/signin?mode=register');
+  expect(await screen.findByText('Accounts are not enabled on this deployment.')).toBeInTheDocument();
+  const main = within(screen.getByRole('main'));
+  expect(main.queryByLabelText('Email')).not.toBeInTheDocument();
+  expect(main.queryByLabelText('Password')).not.toBeInTheDocument();
+  expect(main.getByRole('link', { name: 'browse videos' })).toHaveAttribute('href', '/videos');
+});

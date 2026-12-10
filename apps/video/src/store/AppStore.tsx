@@ -12,7 +12,7 @@ import { CHANNELS } from '../data/channels';
 import { SEED_COMMENTS } from '../data/comments';
 import { VIDEOS } from '../data/videos';
 import type { Channel, Comment, Playlist, Toast, Video, Vote } from '../types';
-import { accountApi, toChannel, type AccountProfile, type LoginInput, type RegisterInput } from '../lib/accountApi';
+import { AccountApiError, accountApi, toChannel, type AccountProfile, type LoginInput, type RegisterInput } from '../lib/accountApi';
 import { loadJson, saveJson } from './persistence';
 
 export type Profile = AccountProfile;
@@ -57,6 +57,7 @@ function readState(profile: Profile | null = null): ActiveState {
 interface StoreValue extends ActiveState {
   authPending: boolean;
   authUnavailable: boolean;
+  accountsNotConfigured: boolean;
   channelsUnavailable: boolean;
   videos: Video[];
   channels: Channel[];
@@ -92,6 +93,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<ActiveState>(() => readState());
   const [authPending, setAuthPending] = useState(true);
   const [authUnavailable, setAuthUnavailable] = useState(false);
+  const [accountsNotConfigured, setAccountsNotConfigured] = useState(false);
   const [channelsUnavailable, setChannelsUnavailable] = useState(false);
   const [accountChannels, setAccountChannels] = useState<Channel[]>([]);
   const authChange = useRef(0);
@@ -111,8 +113,11 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       if (!controller.signal.aborted && authChange.current === version) {
         setState((current) => user ? readState(user) : current);
       }
-    }).catch(() => {
-      if (!controller.signal.aborted && authChange.current === version) setAuthUnavailable(true);
+    }).catch((error: unknown) => {
+      if (!controller.signal.aborted && authChange.current === version) {
+        setAuthUnavailable(true);
+        setAccountsNotConfigured(error instanceof AccountApiError && error.code === 'ACCOUNTS_NOT_CONFIGURED');
+      }
     }).finally(() => {
       if (!controller.signal.aborted && authChange.current === version) setAuthPending(false);
     });
@@ -201,6 +206,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     setState((current) => current.profile?.id === profile?.id ? { ...current, profile } : readState(profile));
     setAuthPending(false);
     setAuthUnavailable(false);
+    setAccountsNotConfigured(false);
   }, []);
 
   const signIn = useCallback(async (input: LoginInput) => {
@@ -384,6 +390,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     ...state,
     authPending,
     authUnavailable,
+    accountsNotConfigured,
     channelsUnavailable,
     videos,
     channels,

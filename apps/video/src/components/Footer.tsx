@@ -60,17 +60,6 @@ export function Footer() {
               </li>
             </ul>
           </section>
-          <section aria-labelledby="footer-colophon">
-            <h2 id="footer-colophon" className="site-footer__heading">
-              Colophon
-            </h2>
-            <p className="site-footer__note">
-              A frontend prototype built with React, TypeScript and Vite for the
-              Skeuo project. Most entries are fictional demonstrations playing an
-              openly licensed CC0 stand-in clip; one is a real sample. Thumbnails
-              are generated SVG unless marked as an extracted frame.
-            </p>
-          </section>
         </div>
         <p className="site-footer__legal">
           © 2026 Skeuo contributors. An independent open-source project, not

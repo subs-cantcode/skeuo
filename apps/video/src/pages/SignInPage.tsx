@@ -3,17 +3,30 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { accountErrorMessage, safeAccountReturn } from '../lib/accountApi';
 import { usePageTitle } from '../lib/usePageTitle';
 import { useStore } from '../store/AppStore';
+import '../styles/account-form.css';
 
 const HANDLE_PATTERN = /^[a-z0-9_]{3,20}$/i;
 
 export function SignInPage() {
-  const { profile, signIn, register, authPending, authUnavailable, toast } = useStore();
+  const { profile, signIn, register, authPending, authUnavailable, accountsNotConfigured, toast } = useStore();
   const [params] = useSearchParams();
   const next = safeAccountReturn(params.get('next'));
   const isRegister = params.get('mode') === 'register';
   usePageTitle(isRegister ? 'Create account' : 'Sign in');
 
   if (authPending) return <p className="panel" role="status">Checking whether you are signed in…</p>;
+
+  if (accountsNotConfigured) {
+    return (
+      <>
+        <h1 className="page-title">{isRegister ? 'Create account' : 'Sign in'}</h1>
+        <div className="panel panel--narrow" role="status">
+          <p>Accounts are not enabled on this deployment.</p>
+          <p>You can still <Link to="/videos">browse videos</Link> without an account.</p>
+        </div>
+      </>
+    );
+  }
 
   if (profile) {
     return (
@@ -99,7 +112,7 @@ function AccountForm({ isRegister, serviceUnavailable, next, signIn, register, s
       {serviceUnavailable && !error ? (
         <p className="panel" role="status">Could not check your session. You can retry by signing in.</p>
       ) : null}
-      <form className="panel panel--narrow form" onSubmit={(event) => void submit(event)}>
+      <form className="panel panel--narrow form account-form" onSubmit={(event) => void submit(event)}>
         {isRegister ? (
           <>
             <div className="field">

@@ -6,7 +6,7 @@ const app = deployedApp();
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   if (!app) {
     res.writeHead(503, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
-    res.end(JSON.stringify({ error: 'UNAVAILABLE', message: 'The accounts service is not configured yet.' }));
+    res.end(JSON.stringify({ error: 'ACCOUNTS_NOT_CONFIGURED', message: 'Accounts are not enabled on this deployment.' }));
     return;
   }
   const request = new URL(req.url ?? '/', 'http://localhost');

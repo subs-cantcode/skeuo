@@ -5,7 +5,7 @@ import type { Video } from '../types';
 interface ThumbnailProps {
   video: Video;
   tint: string;
-  /** Compact thumbnails are 96px wide; rows use 120px; grids fill their cell. */
+  /** Compact and grid thumbnails fill their cell; rows have breakpoint widths. */
   size?: 'grid' | 'row' | 'compact';
 }
 

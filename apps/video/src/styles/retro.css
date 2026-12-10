@@ -593,10 +593,6 @@ button {
   width: 120px;
 }
 
-.thumb--compact {
-  width: 96px;
-}
-
 .video-card__title {
   font-size: 13px;
   font-weight: bold;
@@ -693,6 +689,7 @@ button {
 
 .video-card--compact {
   display: grid;
+  /* Let the thumbnail fill its track instead of giving it an independent width. */
   grid-template-columns: 96px minmax(0, 1fr);
   gap: 8px;
   align-items: start;
@@ -1980,7 +1977,7 @@ button {
 
 .site-footer__columns {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--border-soft);
@@ -1994,11 +1991,6 @@ button {
 
 .site-footer li {
   padding: 1px 0;
-}
-
-.site-footer__note {
-  color: var(--muted);
-  font-size: 10.5px;
 }
 
 .site-footer__legal {
@@ -2024,11 +2016,6 @@ button {
     margin-top: 6px;
   }
 
-  .thumb--compact {
-    width: 112px;
-  }
-
-  
 }
 
 @media (max-width: 720px) {
@@ -2095,11 +2082,6 @@ button {
   .playlist-items__actions {
     grid-column: 1 / -1;
     justify-content: flex-start;
-  }
-
-  .playlist-items__row .thumb--compact,
-  .related-list__item .thumb--compact {
-    width: 80px;
   }
 
   .related-list__item {
