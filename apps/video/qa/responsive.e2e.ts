@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { mockSignedOut } from './auth';
+import { mockSignedIn, mockSignedOut, QA_SESSION } from './auth';
 
 /**
  * Responsive regression checks.
@@ -38,6 +38,8 @@ const routes = [
   { path: '/channel/backlot', name: 'channel' },
   { path: '/playlists', name: 'playlists' },
   { path: '/signin', name: 'signin' },
+  { path: '/signin?mode=register', name: 'signin-register' },
+  { path: '/channel/me', name: 'channel-me-signed-out' },
   { path: '/about', name: 'about' },
   { path: '/privacy', name: 'privacy' },
   { path: '/terms', name: 'terms' },
@@ -244,5 +246,82 @@ for (const viewport of viewports) {
         }
       });
     }
+  });
+}
+
+const LONG_DISPLAY_NAME = 'A Very Long Display Name That Fills Sixty Characters!!';
+
+const longSession = {
+  user: {
+    ...QA_SESSION.user,
+    email: 'long-name@example.com',
+    displayName: LONG_DISPLAY_NAME,
+    handle: 'long_handle',
+  },
+  channel: {
+    ...QA_SESSION.channel,
+    name: LONG_DISPLAY_NAME,
+    handle: 'long_handle',
+  },
+};
+
+for (const viewport of [
+  { width: 320, height: 568 },
+  { width: 390, height: 844 },
+]) {
+  test.describe(`mobile auth ${viewport.width}x${viewport.height}`, () => {
+    test.use({ viewport });
+
+    test('register validation errors fit the viewport', async ({ page }) => {
+      await page.goto('/signin?mode=register');
+      await page.getByRole('button', { name: 'Create account' }).click();
+      await expect(page.getByText('Error: Enter a valid email address.')).toBeVisible();
+      await expect(
+        page.getByText('Error: Enter a display name of at least 2 characters.'),
+      ).toBeVisible();
+      const report = await measure(page);
+      expect(report.scrollWidth, 'no page-level horizontal scroll').toBeLessThanOrEqual(
+        report.innerWidth + 1,
+      );
+      expect(report.offscreen, 'no control pushed off-screen').toEqual([]);
+      expect(report.overlapping, 'no overlapping controls').toEqual([]);
+    });
+
+    test('signed-in account menu and own channel fit with a long display name', async ({ page }) => {
+      await page.unroute('**/api/auth/me');
+      await mockSignedIn(page, longSession);
+      await page.goto('/');
+      await expect(page.locator('.account__summary')).toContainText(LONG_DISPLAY_NAME);
+
+      const closedReport = await measure(page);
+      expect(closedReport.scrollWidth, 'no page-level horizontal scroll').toBeLessThanOrEqual(
+        closedReport.innerWidth + 1,
+      );
+      expect(closedReport.offscreen, 'no control pushed off-screen').toEqual([]);
+
+      await page.locator('.account__summary').click();
+      const menu = page.locator('.account__list');
+      await expect(menu).toBeVisible();
+      const menuFits = await menu.evaluate((element) => {
+        const box = element.getBoundingClientRect();
+        return (
+          box.left >= 0 &&
+          box.right <= window.innerWidth &&
+          document.documentElement.scrollWidth <= window.innerWidth + 1
+        );
+      });
+      expect(menuFits, 'account menu stays inside the viewport').toBe(true);
+
+      await page.locator('.account__list').getByRole('link', { name: 'My channel' }).click();
+      await expect(
+        page.getByRole('heading', { level: 1, name: LONG_DISPLAY_NAME }),
+      ).toBeVisible();
+      const channelReport = await measure(page);
+      expect(channelReport.scrollWidth, 'no page-level horizontal scroll').toBeLessThanOrEqual(
+        channelReport.innerWidth + 1,
+      );
+      expect(channelReport.offscreen, 'no control pushed off-screen').toEqual([]);
+      expect(channelReport.overlapping, 'no overlapping controls').toEqual([]);
+    });
   });
 }

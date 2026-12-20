@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useStore } from '../store/AppStore';
 import { Logo } from './Logo';
@@ -11,10 +11,19 @@ export function Header() {
   const navigate = useNavigate();
   const [query, setQuery] = useState(params.get('q') ?? '');
   const [signingOut, setSigningOut] = useState(false);
+  const menuRef = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
     if (location.pathname === '/results') setQuery(params.get('q') ?? '');
   }, [location.pathname, params]);
+
+  useEffect(() => {
+    if (menuRef.current) menuRef.current.open = false;
+  }, [location.pathname, location.search]);
+
+  const closeMenu = () => {
+    if (menuRef.current) menuRef.current.open = false;
+  };
 
   const submit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -49,11 +58,11 @@ export function Header() {
               Checking sign-in…
             </p>
           ) : profile ? (
-            <details className="account__menu">
+            <details className="account__menu" ref={menuRef}>
               <summary className="account__summary">
                 Signed in as <strong>{profile.name}</strong>
               </summary>
-              <ul className="account__list">
+              <ul className="account__list" onClick={closeMenu}>
                 <li>
                   <Link to="/channel/me">My channel</Link>
                 </li>

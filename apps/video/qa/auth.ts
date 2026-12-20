@@ -23,12 +23,15 @@ export const QA_SESSION = {
   },
 };
 
-export async function mockSignedIn(page: Page): Promise<void> {
+export async function mockSignedIn(
+  page: Page,
+  session: typeof QA_SESSION = QA_SESSION,
+): Promise<void> {
   await page.route('**/api/auth/me', async (route) => {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify(QA_SESSION),
+      body: JSON.stringify(session),
     });
   });
 }

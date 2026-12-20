@@ -337,6 +337,8 @@ button {
 }
 
 .account {
+  min-width: 0;
+  max-width: 100%;
   font-size: 11px;
   color: var(--muted);
   flex-shrink: 0;
@@ -349,9 +351,14 @@ button {
 
 .account__menu {
   position: relative;
+  max-width: 100%;
 }
 
 .account__summary {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
   cursor: pointer;
   list-style: none;
   white-space: nowrap;

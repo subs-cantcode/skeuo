@@ -32,6 +32,8 @@ All notable changes to Skeuo are documented here.
   legacy browser-local profile value is ignored and removed from persistence.
 - `/channel/me` now resolves to the authenticated account's server-backed
   channel, and drafts/community features use its UUID.
+- Mobile header truncates long signed-in display names and closes the account
+  menu after navigation, with responsive auth checks at 320px and 390px.
 - Version metadata, documentation, environment examples, privacy/about/terms
   copy and QA auth fixtures now reflect v0.3.0.
 
