@@ -1,4 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { mockSignedOut } from './auth';
+
+test.beforeEach(async ({ page }) => {
+  await mockSignedOut(page);
+});
 
 test('footer links reach real pages and retain project notices', async ({ page }) => {
   await page.goto('/');

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { mockSignedOut } from './auth';
 
 /**
  * Responsive regression checks.
@@ -15,6 +16,10 @@ import { expect, test, type Page } from '@playwright/test';
  * - hidden controls inside a closed <details> keep layout boxes in Chromium but
  *   are not painted, so they are filtered with `checkVisibility()`.
  */
+
+test.beforeEach(async ({ page }) => {
+  await mockSignedOut(page);
+});
 
 const viewports = [
   { width: 320, height: 568 },

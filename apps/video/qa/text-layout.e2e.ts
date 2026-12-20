@@ -1,6 +1,7 @@
 import { devices, expect, test, type Page } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { mockSignedOut } from './auth';
 
 const phase = process.env.OVERLAP_CAPTURE === 'before' ? 'before' : 'after';
 const sizes = [
@@ -12,6 +13,10 @@ const titles = [
   'Layout clip with a long title describing a morning walk along the coast and the people we met on the way home',
   'Layout' + 'VeryLongUnbrokenVideoTitle'.repeat(8),
 ];
+
+test.beforeEach(async ({ page }) => {
+  await mockSignedOut(page);
+});
 
 async function seed(page: Page) {
   await page.goto('/');

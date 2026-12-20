@@ -28,10 +28,11 @@ export function AboutPage() {
       <section>
         <h2>What is a demonstration?</h2>
         <p>
-          This is a working frontend prototype. Profiles, subscriptions, votes,
-          comments and playlists are local demonstrations, with no server accounts
-          or public posting. The separate Upload page simulates an upload; use My
-          Videos for a library that can survive a reload.
+          This is a working open-source preview. Accounts, channels and sessions
+          are stored by the Skeuo API in PostgreSQL. Subscriptions, votes,
+          comments, playlists and the separate Upload page are still local
+          demonstrations, with no public posting; use My Videos for a library
+          that can survive a reload.
         </p>
         <p>
           Catalog entries marked Demo have fictional titles and statistics and

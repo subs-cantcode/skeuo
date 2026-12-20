@@ -123,7 +123,7 @@ export function MyVideosPage() {
           <strong>Stored in this browser, and only in this browser.</strong> Every video you
           import is written to this browser's own storage on this computer (IndexedDB) and is
           marked <strong>Local — Only you</strong> everywhere it appears. Nothing is uploaded
-          to Skeuo — this build has no server — and no file is sent to any other service,
+          to the Skeuo API — and no file is sent to any other service,
           analytics included. A different browser or browser profile will not show these
           videos, and clearing site data removes them for good.
         </p>

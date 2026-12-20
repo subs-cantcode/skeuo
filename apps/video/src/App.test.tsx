@@ -1,9 +1,10 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppRoutes } from './App';
 import { AppStoreProvider } from './store/AppStore';
+import { mockAuthenticated, mockUnauthenticated } from './test/mockApi';
 
 function renderAt(path: string) {
   return render(
@@ -17,6 +18,11 @@ function renderAt(path: string) {
 
 beforeEach(() => {
   window.localStorage.clear();
+  mockUnauthenticated();
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
 });
 
 describe('navigation', () => {
@@ -76,13 +82,13 @@ describe('navigation', () => {
     ).toBeInTheDocument();
   });
 
-  it('requires a local profile before showing the subscription feed', () => {
+  it('requires sign-in before showing the subscription feed', async () => {
     renderAt('/subscriptions');
     expect(
       screen.getByRole('heading', { level: 1, name: /Subscriptions/i }),
     ).toBeInTheDocument();
+    expect(await screen.findByText(/Subscriptions are per account/i)).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: /^Sign in$/i }).length).toBeGreaterThan(0);
-    expect(screen.getByText(/Subscriptions are per account/i)).toBeInTheDocument();
   });
 
   it('offers a My Videos page for the local library', () => {
@@ -116,26 +122,23 @@ describe('navigation', () => {
     }
   });
 
-  it('replaces Subscribe with a label on your own channel', () => {
-    window.localStorage.setItem(
-      'skeuo.video.state.v1',
-      JSON.stringify({ profile: { name: 'Ada Lovelace', handle: 'ada' } }),
-    );
+  it('replaces Subscribe with a label on your own channel', async () => {
+    mockAuthenticated();
     const { container } = renderAt('/channel/me');
 
+    expect(await screen.findByRole('heading', { level: 1, name: 'Ada Lovelace' })).toBeInTheDocument();
     // The header and footer also link "My channel", so check the control itself.
     expect(container.querySelector('.button--own')?.textContent).toBe('My channel');
     expect(screen.queryByRole('button', { name: /subscribe/i })).toBeNull();
   });
 
-  it('keeps a normal Subscribe control on someone else’s channel', () => {
-    window.localStorage.setItem(
-      'skeuo.video.state.v1',
-      JSON.stringify({ profile: { name: 'Ada Lovelace', handle: 'ada' } }),
-    );
+  it('keeps a normal Subscribe control on someone else’s channel', async () => {
+    mockAuthenticated();
     renderAt('/channel/backlot');
 
-    expect(screen.getByRole('button', { name: /^Subscribe$/i })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: /^Subscribe$/i }),
+    ).toBeInTheDocument();
   });
 
   it('offers the corrected category labels in the refinement select', () => {

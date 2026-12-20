@@ -5,11 +5,12 @@ import { Logo } from './Logo';
 
 /** Utility row: brand, search, account. Search works from every page. */
 export function Header() {
-  const { profile, signOut, toast } = useStore();
+  const { profile, authStatus, signOut, toast } = useStore();
   const [params] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
   const [query, setQuery] = useState(params.get('q') ?? '');
+  const [signingOut, setSigningOut] = useState(false);
 
   useEffect(() => {
     if (location.pathname === '/results') setQuery(params.get('q') ?? '');
@@ -43,7 +44,11 @@ export function Header() {
           </button>
         </form>
         <div className="account">
-          {profile ? (
+          {authStatus === 'loading' ? (
+            <p className="account__links" role="status">
+              Checking sign-in…
+            </p>
+          ) : profile ? (
             <details className="account__menu">
               <summary className="account__summary">
                 Signed in as <strong>{profile.name}</strong>
@@ -62,12 +67,22 @@ export function Header() {
                   <button
                     type="button"
                     className="link-button"
+                    disabled={signingOut}
                     onClick={() => {
-                      signOut();
-                      toast('Signed out. Your local Skeuo Video library is still in this browser.', 'info');
+                      if (signingOut) return;
+                      setSigningOut(true);
+                      void signOut().then((ok) => {
+                        setSigningOut(false);
+                        toast(
+                          ok
+                            ? 'Signed out. Your local Skeuo Video library is still in this browser.'
+                            : 'Could not sign out. Check your connection and try again.',
+                          ok ? 'info' : 'error',
+                        );
+                      });
                     }}
                   >
-                    Sign out
+                    {signingOut ? 'Signing out…' : 'Sign out'}
                   </button>
                 </li>
               </ul>

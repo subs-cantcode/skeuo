@@ -1,8 +1,10 @@
 import { devices, expect, test } from '@playwright/test';
 import path from 'node:path';
 import { readFile } from 'node:fs/promises';
+import { mockSignedIn, mockSignedOut } from './auth';
 
 test.beforeEach(async ({ page }) => {
+  await mockSignedOut(page);
   // Local CC0 WebM bytes: no CDN availability, network playback, or codec mocks.
   const bytes = await readFile(path.resolve('qa/fixtures/flower.webm'));
   await page.route('**/media/cc0-videos/*.mp4', async route => {
@@ -116,8 +118,8 @@ test.describe('Android-sized touch controls', () => {
 });
 
 test('keyboard shortcuts do not hijack the comment form; ended keeps the playlist queue', async ({ page }) => {
+  await mockSignedIn(page);
   await page.addInitScript(() => localStorage.setItem('skeuo.video.state.v1', JSON.stringify({
-    profile: { name: 'Nabus', handle: 'nabus' },
     playlists: [{ id: 'player-queue', name: 'Player test', videoIds: ['v-mdn-flower', 'v-harbour'], createdAt: '2026-11-23' }],
   })));
   await page.goto('/watch/v-mdn-flower?list=player-queue');

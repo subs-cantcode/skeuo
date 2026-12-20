@@ -282,7 +282,8 @@ export function WatchPage() {
               </button>
             </div>
             <p className="meta">
-              This build has no server, so links only resolve on this machine.
+              This preview is served locally, so shared links only resolve while
+              the app is running.
             </p>
           </div>
         ) : null}

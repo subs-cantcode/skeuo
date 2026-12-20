@@ -6,14 +6,15 @@ export function TermsPage() {
   return (
     <InformationPage title="Terms">
       <p className="lede">Using this open-source preview.</p>
-      <p className="meta">Last updated: November 24, 2026.</p>
+      <p className="meta">Last updated: December 20, 2026.</p>
       <section>
-        <h2>A browser-based prototype</h2>
+        <h2>An open-source preview</h2>
         <p>
-          Skeuo Video currently provides a demonstration catalog and a personal
-          video library in your browser. There is no public video hosting,
-          server account, cross-device sync or backup service. Profiles and
-          social actions are local simulations. Features and browser support
+          Skeuo Video currently provides a demonstration catalog, server-backed
+          accounts and channels, and a personal video library in your browser.
+          There is no public video hosting, cross-device sync or backup
+          service. Subscriptions, votes, comments, playlists and simulated
+          uploads are still local simulations. Features and browser support
           may change while the project is developed.
         </p>
       </section>

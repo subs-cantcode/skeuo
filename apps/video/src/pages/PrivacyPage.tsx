@@ -6,7 +6,7 @@ export function PrivacyPage() {
   return (
     <InformationPage title="Privacy">
       <p className="lede">How this version of Skeuo Video handles your files and browser data.</p>
-      <p className="meta">Last updated: November 24, 2026.</p>
+      <p className="meta">Last updated: December 20, 2026.</p>
       <section>
         <h2>Your imported videos stay in this browser</h2>
         <p>
@@ -25,13 +25,32 @@ export function PrivacyPage() {
         </p>
       </section>
       <section>
+        <h2>Accounts and sessions</h2>
+        <p>
+          Creating an account sends your email address, display name, channel
+          handle and password to the Skeuo API. Passwords are stored only as
+          Argon2id hashes. The server keeps your account and channel in
+          PostgreSQL, and keeps a SHA-256 hash of your session token meaning
+          the raw token is only sent to your browser.
+        </p>
+        <p>
+          After you register or sign in, the session token is held in an
+          HttpOnly, SameSite=Lax cookie and is never written to localStorage or
+          read by page scripts. The cookie is marked Secure when the site is
+          served over HTTPS in production. Signing out revokes the session
+          server-side and clears the cookie; sessions also expire after the
+          configured lifetime.
+        </p>
+      </section>
+      <section>
         <h2>Other local data</h2>
         <p>
-          Local profile details, subscriptions, votes, comments, playlists and
-          simulated upload details are saved in localStorage, another browser
-          store. Some interface preferences are saved there too. These actions
-          are not posted to a shared service. Signing in creates a local profile;
-          it is not server authentication.
+          Subscriptions, votes, comments, playlists and simulated upload
+          details are saved in localStorage, another browser store. Some
+          interface preferences are saved there too. These actions are still
+          local to this browser and are not posted to the server. The signed-in
+          profile itself is loaded from the API; an old browser-local profile
+          value is ignored.
         </p>
         <p>
           The Upload page is a simulation. Its temporary attachment can stop
@@ -59,15 +78,16 @@ export function PrivacyPage() {
       <section>
         <h2>Requests outside your device</h2>
         <p>
-          Loading this website makes requests to Vercel, our host. Demo playback
-          fetches example videos from interactive-examples.mdn.mozilla.net.
-          Those providers receive ordinary request information such as your IP
-          address and browser headers. Local video playback uses the stored file
-          instead of uploading it. The application includes no advertising or
-          analytics SDK.
+          Loading this website makes requests to its host and, for account
+          actions, to the Skeuo API. The API writes structured request logs
+          with cookies, authorization headers and common credential fields
+          redacted. Demo playback fetches example videos from
+          interactive-examples.mdn.mozilla.net. Those providers receive ordinary
+          request information such as your IP address and browser headers.
+          Local video playback uses the stored file instead of uploading it.
+          The application includes no advertising or analytics SDK.
         </p>
         <p>
-          Hosting is covered by <a href="https://vercel.com/legal/privacy-notice">Vercel’s Privacy Notice</a>.
           Links to GitHub and other sites take you to services with their own
           privacy practices. This page describes the app’s current behavior; it
           does not promise that hosting or external services keep no logs.

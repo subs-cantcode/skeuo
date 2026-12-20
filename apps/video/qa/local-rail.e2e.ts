@@ -1,6 +1,7 @@
 import { devices, expect, test } from '@playwright/test';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { mockSignedIn } from './auth';
 
 const phase = process.env.OVERLAP_CAPTURE === 'before' ? 'before' : 'after';
 const widths = [320, 360, 375, 390, 414, 430, 1440];
@@ -9,9 +10,7 @@ for (const width of widths) {
     test.use(width < 768 ? { userAgent: devices['iPhone 13'].userAgent, isMobile: async ({ browserName }, use) => { await use(browserName !== 'firefox'); }, hasTouch: true, deviceScaleFactor: 3, viewport: { width, height: 844 } } : { viewport: { width, height: 900 } });
     test('real local file upload and import keep rail text clear', async ({ page }, testInfo) => {
       test.setTimeout(90_000);
-      await page.addInitScript(() => {
-        if (!localStorage.getItem('skeuo.video.state.v1')) localStorage.setItem('skeuo.video.state.v1', JSON.stringify({ profile: { name: 'Nabus', handle: 'nabus' } }));
-      });
+      await mockSignedIn(page);
       await page.goto('/my-videos');
       const blobStorage = await page.evaluate(() => new Promise<boolean>(resolve => {
         let db: IDBDatabase | undefined;

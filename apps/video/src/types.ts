@@ -99,7 +99,9 @@ export interface Playlist {
 export type Vote = 'up' | 'down';
 
 export interface User {
-  name: string;
+  id: string;
+  email: string;
+  displayName: string;
   handle: string;
 }
 

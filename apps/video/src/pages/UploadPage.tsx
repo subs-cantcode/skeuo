@@ -28,7 +28,7 @@ type Phase = 'idle' | 'uploading' | 'processing';
  */
 export function UploadPage() {
   usePageTitle('Upload');
-  const { profile, addDraft, toast } = useStore();
+  const { profile, authStatus, ownChannel, addDraft, toast } = useStore();
   const navigate = useNavigate();
 
   const [file, setFile] = useState<File | null>(null);
@@ -57,6 +57,17 @@ export function UploadPage() {
     [],
   );
 
+  if (authStatus === 'loading') {
+    return (
+      <>
+        <h1 className="page-title">Upload a video</h1>
+        <div className="panel panel--narrow">
+          <p role="status">Checking your session…</p>
+        </div>
+      </>
+    );
+  }
+
   if (!profile) {
     return (
       <>
@@ -64,7 +75,7 @@ export function UploadPage() {
         <SignInPrompt next="/upload">
           <p>
             Uploading required an account in 2009, and it still does here. Sign in
-            with a local profile to continue.
+            to continue.
           </p>
         </SignInPrompt>
       </>
@@ -127,7 +138,7 @@ export function UploadPage() {
             id: `local-${crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`}`,
             title: title.trim(),
             description: description.trim() || 'No description was provided.',
-            channelId: 'me',
+            channelId: ownChannel?.id ?? 'me',
             category: category as Category,
             tags: parseTags(tags),
             durationSec: Math.round(duration),
@@ -158,10 +169,10 @@ export function UploadPage() {
 
       <div className="notice notice--static">
         <p>
-          <strong>No server yet.</strong> The file stays in this tab, is never
-          uploaded anywhere, and its progress bar is simulated. On this page the
-          checks mirror the server rules that Milestone 3 will enforce: MP4, WebM,
-          Ogg or QuickTime, up to {formatBytes(MAX_UPLOAD_BYTES)}.
+          <strong>Uploads are still simulated.</strong> The file stays in this
+          tab, is never uploaded anywhere, and its progress bar is simulated.
+          On this page the checks mirror the rules planned for real uploads: MP4,
+          WebM, Ogg or QuickTime, up to {formatBytes(MAX_UPLOAD_BYTES)}.
         </p>
       </div>
 

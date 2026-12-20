@@ -13,7 +13,18 @@ import type { Video } from '../types';
 
 export function SubscriptionsPage() {
   usePageTitle('Subscriptions');
-  const { profile, channels, subscriptions, videos } = useStore();
+  const { profile, authStatus, channels, subscriptions, videos } = useStore();
+
+  if (authStatus === 'loading') {
+    return (
+      <>
+        <h1 className="page-title">Subscriptions</h1>
+        <div className="panel panel--narrow">
+          <p role="status">Checking your session…</p>
+        </div>
+      </>
+    );
+  }
 
   if (!profile) {
     return (
@@ -21,8 +32,8 @@ export function SubscriptionsPage() {
         <h1 className="page-title">Subscriptions</h1>
         <div className="panel panel--narrow">
           <p>
-            Subscriptions are per account. Sign in with a local profile to follow
-            channels and keep a feed of their uploads.
+            Subscriptions are per account. Sign in to follow channels and keep a feed
+            of their uploads.
           </p>
           <p className="panel__actions">
             <Link

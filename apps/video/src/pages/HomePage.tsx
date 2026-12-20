@@ -175,18 +175,18 @@ export function HomePage() {
           <SidebarBox title="What's New">
             <ul className="news-list">
               <li>
-                <p className="news-list__title">Milestone 1 is live</p>
-                <p className="meta">{formatDate('2026-11-20T12:00:00.000Z')}</p>
+                <p className="news-list__title">Accounts are here</p>
+                <p className="meta">{formatDate('2026-12-20T12:00:00.000Z')}</p>
                 <p>
-                  Browsing, search, channels, playlists, comments and local uploads
-                  work in the browser. Accounts and real storage come next.
+                  Sign in with a real server account. Channels and sessions are stored
+                  in PostgreSQL.
                 </p>
               </li>
               <li>
                 <p className="news-list__title">Local only, for now</p>
                 <p>
-                  Your profile, subscriptions, votes, comments, playlists and drafts
-                  live in this browser until a backend arrives.
+                  Subscriptions, votes, comments, playlists, drafts and imported videos
+                  still live in this browser until later milestones.
                 </p>
               </li>
               <li>
