@@ -147,7 +147,8 @@ to pull users back, and watch-time analytics.
 | Frontend routes and navigation | Done (Milestone 1) |
 | Search, sort, pagination | Done (client-side over mock data) |
 | HTML5 playback, comments, votes, playlists, subscriptions | Done, persisted in `localStorage` and labelled as local |
-| Accounts, database, real video storage, transcoding | Not started (Milestone 2–3) |
+| Accounts, channels, sessions (v0.3.0) | Done (PostgreSQL via `apps/api`) |
+| Shared social data, real video storage, transcoding | Not started (Milestone 2–3) |
 | Moderation, rate limits, deployment hardening | Not started (Milestone 4) |
 
 Nothing in the UI claims a server exists where it does not.

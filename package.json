@@ -1,17 +1,33 @@
 {
   "name": "skeuo",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Skeuo — the internet, like it used to feel.",
   "type": "module",
   "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
-    "dev": "npm run dev --workspace=apps/video",
-    "build": "npm run build --workspace=apps/video",
+    "dev": "node scripts/dev.mjs",
+    "dev:all": "node scripts/dev.mjs",
+    "dev:web": "npm run dev --workspace=apps/video",
+    "dev:api": "npm run dev --workspace=apps/api",
+    "build": "npm run build:web && npm run build:api",
+    "build:web": "npm run build --workspace=apps/video",
+    "build:api": "npm run build --workspace=apps/api",
     "preview": "npm run preview --workspace=apps/video",
-    "typecheck": "npm run typecheck --workspace=apps/video",
-    "test": "npm run test --workspace=apps/video",
-    "test:responsive": "npm run test:responsive --workspace=apps/video"
+    "typecheck": "npm run typecheck:web && npm run typecheck:api",
+    "typecheck:web": "npm run typecheck --workspace=apps/video",
+    "typecheck:api": "npm run typecheck --workspace=apps/api",
+    "test": "npm run test:web && npm run test:api",
+    "test:web": "npm run test --workspace=apps/video",
+    "test:api": "npm run test --workspace=apps/api",
+    "test:responsive": "npm run test:responsive --workspace=apps/video",
+    "db:up": "docker compose up -d postgres",
+    "db:down": "docker compose down",
+    "db:migrate": "npm run db:migrate --workspace=apps/api",
+    "db:test:migrate": "node scripts/db-test-migrate.mjs"
   },
   "workspaces": [
     "apps/*"

@@ -17,13 +17,15 @@ video library inspired by the browsing experience of YouTube around 2008–2010.
 3. **No fake completeness.** If something is simulated, label it in the UI and
    in the docs. Do not describe client-only behavior as a working backend.
 4. **Small dependencies.** Justify any new runtime dependency in the pull
-   request. The current app stack is React, React Router, and Vite only.
+   request. The frontend uses React, React Router and Vite; the API uses Fastify,
+   Drizzle, PostgreSQL, Zod and Argon2id.
 
 ## Repository structure
 
-Skeuo is a monorepo. Each app lives under `apps/`. Today there is one app:
+Skeuo is a monorepo. Each app lives under `apps/`. Today there are two apps:
 
-- `apps/video/` — Skeuo Video, the video library.
+- `apps/video/` — Skeuo Video, the React/Vite video library.
+- `apps/api/` — Fastify/PostgreSQL API for accounts, channels and sessions.
 
 Top-level files are for the whole project: this README, license, contributor
 docs, issue templates, and CI. Do not put app-specific source at the repository
@@ -35,16 +37,21 @@ From the repository root:
 
 ```bash
 npm install
-npm run dev        # starts apps/video at http://localhost:5173
+cp .env.example .env
+npm run db:up      # PostgreSQL 16 via Docker Compose
+npm run db:migrate
+npm run dev        # API :3001 and apps/video :5173
 ```
 
-To work on Skeuo Video directly:
+To work on one app directly:
 
 ```bash
-cd apps/video
-npm install
-npm run dev
+npm run dev:api    # Fastify on :3001
+npm run dev:web    # Vite on :5173
 ```
+
+API tests require the PostgreSQL service and `TEST_DATABASE_URL` pointing at a
+database whose name ends in `_test`.
 
 Before opening a pull request:
 
@@ -77,8 +84,8 @@ All three must pass. CI may not exist yet, so run them locally.
 - CSS lives in the app's stylesheet and uses that file's tokens. Do not
   introduce a second styling system.
 - User-visible text should be plain, specific, and free of marketing language.
-- Keep app code in `apps/video`. Do not drift app source back to the repository
-  root.
+- Keep app code in `apps/video` or `apps/api`. Do not drift app source back to
+  the repository root.
 
 ## Accessibility
 
@@ -92,8 +99,8 @@ All three must pass. CI may not exist yet, so run them locally.
 
 ## Reporting security issues
 
-See [SECURITY.md](../SECURITY.md). Once a backend exists, report vulnerabilities
-privately rather than in a public issue.
+See [SECURITY.md](../../SECURITY.md). Report vulnerabilities privately rather
+than in a public issue.
 
 ## License of contributions
 
