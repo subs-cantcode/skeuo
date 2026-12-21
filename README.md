@@ -143,6 +143,11 @@ npm run build                 # frontend bundle + API TypeScript build
 npm run test:responsive       # Playwright layout/accessibility suites
 ```
 
+The Playwright suite runs against Chromium, Firefox, and WebKit after the
+browsers are installed with `npx playwright install chromium firefox webkit`. It
+covers widths from 280px to 1920px, landscape phones, signed-out and signed-in
+states, long account names and form errors, and the main routes.
+
 `npm run test:api` requires PostgreSQL and `TEST_DATABASE_URL`. Tests use a
 dedicated database whose name ends in `_test` and refuse to run against any
 other database name. The Docker Compose setup creates `skeuo_video_test`
@@ -200,23 +205,39 @@ Copy [.env.example](.env.example) to `.env`. The important variables are:
 Future Skeuo apps such as Skeuo Music and Skeuo Chat are contemplated but not
 implemented.
 
-## Contributing
+## Contributing and project direction
 
-See [apps/video/CONTRIBUTING.md](apps/video/CONTRIBUTING.md). The short version:
+Skeuo is open source, and anyone is welcome to contribute: code, tests,
+documentation, accessibility, security, operations, and interface or visual
+changes included. You do not need to be a maintainer to propose or implement a
+change. Brainstorming ideas, discussing alternatives, and helping manage the
+project through issues and discussions is welcome as well.
 
-```bash
-npm install
-npm run db:up
-npm run db:migrate
-npm run dev
-```
+While Skeuo is being developed, it should stay true to its original 2008–2010-era
+product identity: dense, information-first pages; gray chrome and thin borders;
+classic blue links; restrained interaction; and original assets only.
+Contributions should preserve that direction. A change to this policy or to the
+core era/design direction is only permitted when the project manager (the
+repository owner) explicitly changes the policy. Until then, departures from it
+can be brainstormed and discussed, but should not be applied to the app.
 
-Before opening a pull request:
+AI-assisted contributions are welcome. Contributors may use AI coding tools and
+agents such as OpenCode, Codex, Gemini, and others. Open-weight and self-hosted
+models are always acceptable. Closed-weight model providers may be used only
+when their applicable terms do not use contributor inputs for training or
+pretraining and do not restrict the contributor's ability to use, modify, or
+contribute the resulting work under the project's MIT license. Contributors are
+responsible for confirming that their tool and plan meet those conditions.
+
+Read [apps/video/CONTRIBUTING.md](apps/video/CONTRIBUTING.md) for setup, coding
+conventions, accessibility rules, and the checks to run before opening a pull
+request:
 
 ```bash
 npm run typecheck
 npm test
 npm run build
+npm run test:responsive
 ```
 
 ## License

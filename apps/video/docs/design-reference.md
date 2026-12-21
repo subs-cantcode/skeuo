@@ -136,7 +136,7 @@ Two columns: main = "Videos Being Watched Now" horizontal strip (4 cards) →
 grid with pagination. Rail = "Most Popular" (category list with top video per
 category), "Subscription Updates" (5 rows), "What's New" (static site notes).
 Above the main column, a one-line, dismissible "local preview" notice explains
-the frontend-only state.
+which community features are still stored locally in the browser.
 
 ### Watch
 640px player, title, byline row, action row (thumbs, Favorite, Share,

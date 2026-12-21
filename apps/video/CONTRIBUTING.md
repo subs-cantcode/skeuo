@@ -2,6 +2,10 @@
 
 Thanks for helping. Skeuo is a small, deliberate project: apps that recreate the
 feel of older software without borrowing proprietary material from anyone.
+Anyone is welcome to contribute code, tests, docs, accessibility, security,
+operations, and interface or visual changes. You do not need to be a maintainer
+to propose or implement a change. Brainstorming ideas, discussing alternatives,
+and helping manage the project through issues and discussions is welcome too.
 
 The first application is [Skeuo Video](apps/video/README.md), an open-source
 video library inspired by the browsing experience of YouTube around 2008–2010.
@@ -19,6 +23,29 @@ video library inspired by the browsing experience of YouTube around 2008–2010.
 4. **Small dependencies.** Justify any new runtime dependency in the pull
    request. The frontend uses React, React Router and Vite; the API uses Fastify,
    Drizzle, PostgreSQL, Zod and Argon2id.
+5. **Keep the 2008–2010 direction.** While Skeuo is being developed, it should
+   preserve the originality of the 2008–2010-era product experience: dense,
+   information-first pages, gray chrome, thin borders, classic blue links,
+   restrained interaction, and original assets. Interface changes are welcome
+   when they strengthen that direction. A change to this policy, or to the core
+   era/design direction, is only permitted when the project manager (the
+   repository owner) explicitly changes it. Other ideas can be brainstormed and
+   discussed openly, but should not be implemented in the app unless the policy
+   changes.
+
+## AI-assisted contributions
+
+AI coding tools and agents are welcome, including OpenCode, Codex, Gemini, and
+others. Open-weight and self-hosted models are always acceptable. Closed-weight
+model providers may be used only when their applicable terms:
+
+- do not use contributor inputs for training or pretraining; and
+- do not restrict the contributor's ability to use, modify, or contribute the
+  resulting work under this repository's MIT license.
+
+Contributors are responsible for confirming that their tool and plan meet these
+conditions. You do not need to disclose which tools you used, but you remain
+responsible for reviewing, testing, and licensing every change you submit.
 
 ## Repository structure
 
@@ -59,20 +86,29 @@ Before opening a pull request:
 npm run typecheck
 npm test
 npm run build
+npm run test:responsive
 ```
 
-All three must pass. CI may not exist yet, so run them locally.
+Install the Playwright browsers once with
+`npx playwright install chromium firefox webkit` before running the browser
+suite. CI runs typechecking, database migrations, API and frontend tests,
+builds, and the Playwright suite on pull requests; run the same checks locally
+before opening one.
 
 ## What a good change looks like
 
 - **Bug fix:** a failing reproduction described in the PR, the fix, and the test
   or manual check that covers it.
 - **Feature:** scoped to one page or component, with the empty, loading, and
-  error states handled, keyboard support, and no regressions at 360px, 768px,
-  and 970px widths.
-- **Design correction:** cite the historical evidence (a dated Internet Archive
-  capture, a documented behavior) in `apps/video/docs/historical-research.md`,
-  and label it Observed, Inferred, or Decided.
+  error states handled, keyboard support, and no layout regressions from 280px
+  through 1920px including landscape phone sizes and signed-in states.
+- **Interface change:** describe the intended user benefit and include
+  before/after screenshots when practical. Keep the 2008–2010 product direction
+  from the ground rules above.
+- **Historical design correction:** when claiming historical behavior, cite the
+  dated evidence (such as an Internet Archive capture or documented behavior) in
+  `apps/video/docs/historical-research.md`, and label it Observed, Inferred, or
+  Decided.
 - **Repo-only change:** README, templates, CI, and governance updates should be
   limited to what the change needs.
 
