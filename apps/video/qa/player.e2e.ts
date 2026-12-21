@@ -48,8 +48,11 @@ test('classic controls play, pause, seek, mute and adjust volume on real media',
   const volume = page.getByRole('slider', { name: 'Volume', exact: true });
   await volume.focus();
   await volume.press('Home');
+  // Let WebKit's GStreamer audio pipeline settle at zero before the next key.
+  await expect.poll(() => video.evaluate(v => (v as HTMLVideoElement).volume)).toBe(0);
   await volume.press('ArrowRight');
   await expect.poll(() => video.evaluate(v => (v as HTMLVideoElement).volume)).toBeCloseTo(0.05);
+  await expect.poll(() => video.evaluate(v => (v as HTMLVideoElement).muted)).toBe(false);
   const frame = page.locator('.classic-player');
   await frame.focus();
   await frame.press('k');

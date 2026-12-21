@@ -5,8 +5,8 @@ import { mockSignedOut } from './auth';
 
 const phase = process.env.OVERLAP_CAPTURE === 'before' ? 'before' : 'after';
 const sizes = [
-  [320, 568], [360, 800], [375, 667], [390, 844], [414, 896], [430, 932],
-  [1440, 900],
+  [280, 653], [320, 568], [360, 800], [375, 667], [390, 844], [414, 896],
+  [430, 932], [1440, 900],
 ];
 const titles = [
   'Layout clip',
@@ -19,8 +19,10 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function seed(page: Page) {
-  await page.goto('/');
-  const storageError = await page.evaluate(async (titles) => {
+  // Seed localStorage before the first app script runs. Setting it after
+  // `goto` races the store's initial persist effect in some engines.
+  await page.addInitScript((titles) => {
+    if (localStorage.getItem('skeuo.video.state.v1')) return;
     localStorage.setItem('skeuo.video.state.v1', JSON.stringify({
       drafts: titles.map((title, index) => ({
         id: `layout-${index}`, title, description: 'Layout regression with several metadata fields.',
@@ -29,6 +31,9 @@ async function seed(page: Page) {
         src: '', thumbSeed: index + 10, demo: true,
       })),
     }));
+  }, titles);
+  await page.goto('/');
+  const storageError = await page.evaluate(async (titles) => {
     // Seed the actual IndexedDB schema. Media is a synthetic Blob: this tests
     // stored-library layout, not codec support or the file import pipeline.
     return new Promise<string | null>((resolve) => {

@@ -50,7 +50,7 @@ test('footer links reach real pages and retain project notices', async ({ page }
   }
 });
 
-for (const width of [320, 360, 375, 390, 414, 430, 1440]) {
+for (const width of [280, 320, 360, 375, 390, 414, 430, 560, 768, 1024, 1280, 1440, 1920]) {
   test(`footer has no overlapping or clipped content at ${width}px`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/privacy');

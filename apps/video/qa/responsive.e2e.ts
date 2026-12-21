@@ -21,11 +21,26 @@ test.beforeEach(async ({ page }) => {
   await mockSignedOut(page);
 });
 
+/**
+ * Width and height coverage across phones, foldables, landscape phones,
+ * tablets, laptops, desktops and wide screens. The smallest and largest
+ * landscape sizes catch both narrow-column wrapping and short-viewport chrome.
+ */
 const viewports = [
+  { width: 280, height: 653 },
   { width: 320, height: 568 },
+  { width: 360, height: 800 },
+  { width: 375, height: 667 },
   { width: 390, height: 844 },
+  { width: 414, height: 896 },
+  { width: 430, height: 932 },
+  { width: 568, height: 320 },
   { width: 768, height: 1024 },
+  { width: 844, height: 390 },
+  { width: 1024, height: 768 },
+  { width: 1280, height: 800 },
   { width: 1440, height: 900 },
+  { width: 1920, height: 1080 },
 ];
 
 const routes = [
@@ -36,7 +51,10 @@ const routes = [
   { path: '/results?q=repair', name: 'search' },
   { path: '/my-videos', name: 'my-videos' },
   { path: '/channel/backlot', name: 'channel' },
+  { path: '/channels', name: 'channels' },
+  { path: '/subscriptions', name: 'subscriptions' },
   { path: '/playlists', name: 'playlists' },
+  { path: '/upload', name: 'upload' },
   { path: '/signin', name: 'signin' },
   { path: '/signin?mode=register', name: 'signin-register' },
   { path: '/channel/me', name: 'channel-me-signed-out' },
@@ -265,11 +283,8 @@ const longSession = {
   },
 };
 
-for (const viewport of [
-  { width: 320, height: 568 },
-  { width: 390, height: 844 },
-]) {
-  test.describe(`mobile auth ${viewport.width}x${viewport.height}`, () => {
+for (const viewport of viewports) {
+  test.describe(`auth layout ${viewport.width}x${viewport.height}`, () => {
     test.use({ viewport });
 
     test('register validation errors fit the viewport', async ({ page }) => {
@@ -312,7 +327,8 @@ for (const viewport of [
       });
       expect(menuFits, 'account menu stays inside the viewport').toBe(true);
 
-      await page.locator('.account__list').getByRole('link', { name: 'My channel' }).click();
+      await menu.getByRole('link', { name: 'My channel' }).click();
+      await expect(menu, 'account menu closes after navigating').not.toBeVisible();
       await expect(
         page.getByRole('heading', { level: 1, name: LONG_DISPLAY_NAME }),
       ).toBeVisible();
