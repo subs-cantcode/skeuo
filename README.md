@@ -85,8 +85,9 @@ hosting or real upload pipeline.
 - Argon2id password hashes (OWASP baseline settings: 19 MiB, two passes).
 - Random 256-bit session tokens; only their SHA-256 hashes are stored. Sessions
   expire and are revoked on sign-out.
-- Cookies are `HttpOnly`, `SameSite=Lax`, `Path=/`, and forced `Secure` in
-  production.
+- Cookies are `HttpOnly`, `Path=/`, and forced `Secure` in production.
+  `COOKIE_SAME_SITE` defaults to `Lax` for the same-origin Vercel proxy; `None`
+  is available for a deliberately cross-site API and requires `Secure`.
 - Zod validation on every request body, generic login errors, and timing-resistant
   handling for unknown emails.
 - Origin/Referer allowlist checks on unsafe `/api` methods plus a CORS allowlist
@@ -162,14 +163,30 @@ Copy [.env.example](.env.example) to `.env`. The important variables are:
 | `DATABASE_URL` | Development PostgreSQL connection string |
 | `TEST_DATABASE_URL` | Isolated test database (must end in `_test`) |
 | `API_HOST`, `API_PORT` | API bind address and port (default `127.0.0.1:3001`) |
+| `PORT` | Hosting-platform port fallback; `API_PORT` wins when both are set |
+| `TRUST_PROXY` | Trust `X-Forwarded-*` headers from a hosting proxy (default `false`) |
 | `CORS_ORIGINS` | Comma-separated allowed browser origins |
 | `COOKIE_NAME`, `COOKIE_SECURE` | Session cookie name and Secure flag (forced on in production) |
+| `COOKIE_SAME_SITE` | `lax` (default), `none`, or `strict`; `none` requires Secure |
 | `SESSION_TTL_HOURS` | Session lifetime (default 168 = 7 days) |
 | `RATE_LIMIT_MAX`, `AUTH_RATE_LIMIT_MAX` | Global and auth endpoint rate limits per minute |
 | `VITE_API_BASE_URL` | Optional cross-origin API base; leave empty to use the Vite `/api` proxy |
 
+## Deployment
+
+The frontend is configured for Vercel and the API for Render. The API blueprint,
+container image, proxy settings, smoke tests and production checklist are in
+[DEPLOYMENT.md](DEPLOYMENT.md).
+
+The important production detail is that Vercel rewrites `/api/*` to the Render
+service. That keeps the session cookie first-party, so `SameSite=Lax` works in
+all supported browsers. Do not set `VITE_API_BASE_URL` in production unless you
+deliberately switch to a cross-site cookie setup.
+
 ## Documentation
 
+- [DEPLOYMENT.md](DEPLOYMENT.md) — Render/Vercel setup, migrations, smoke tests,
+  and the production checklist.
 - [apps/video/docs/historical-research.md](apps/video/docs/historical-research.md)
   — what was observed in archived 2008–2010 pages, and what was inferred or
   decided.

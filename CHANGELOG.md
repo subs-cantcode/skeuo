@@ -25,6 +25,14 @@ All notable changes to Skeuo are documented here.
   subscriptions, votes, comments, playlists, drafts and IndexedDB My Videos
   library intact.
 - CI runs frontend and backend typecheck, tests (with PostgreSQL) and builds.
+- Render Blueprint and multi-stage API Dockerfile, with migrations applied on
+  container start and a `/api/health` health check.
+- Vercel `/api/*` rewrite so production auth keeps a first-party session cookie;
+  `PORT`, `TRUST_PROXY` and `COOKIE_SAME_SITE` support for hosted deployments.
+- API responses send `Cache-Control: no-store`, and Vercel rewrite caching is
+  disabled for `/api/*` so session data is never cached.
+- [DEPLOYMENT.md](DEPLOYMENT.md) with Render/Vercel setup, smoke tests, free-tier
+  caveats and a production checklist.
 
 ### Changed
 
@@ -42,4 +50,6 @@ All notable changes to Skeuo are documented here.
 - Catalog metadata, subscriptions, votes, comments, playlists and upload drafts
   remain local to the browser. Imported videos still live only in IndexedDB.
 - Uploads remain simulated; there is no public video hosting or transcoding.
-- No production deployment, production migration or shared community data store.
+- Deployment configuration is included, but no production deployment or
+  production migration was performed as part of this release.
+- No shared community data store yet.

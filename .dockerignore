@@ -1,0 +1,29 @@
+.git
+.github
+.agents
+.claude
+.freebuff
+skeuo
+
+# Local configuration and secrets must never enter the image.
+.env
+.env.*
+!.env.example
+
+# Installed dependencies and build output are recreated inside the image.
+node_modules
+**/node_modules
+**/dist
+**/dist-ssr
+**/coverage
+
+# Test and audit artefacts.
+**/test-results
+**/playwright-report
+apps/video/qa
+apps/video/qa/**/*.json
+apps/video/debug.log
+*.log
+
+# A local PostgreSQL data directory, if one exists.
+postgres-data
