@@ -16,7 +16,32 @@ describe('environment configuration', () => {
       'http://127.0.0.1:5173',
     ]);
     expect(config.cookieSecure).toBe(false);
+    expect(config.cookieSameSite).toBe('lax');
+    expect(config.trustProxy).toBe(false);
     expect(config.sessionTtlSeconds).toBe(168 * 60 * 60);
+  });
+
+  it('accepts a hosting platform PORT and lets API_PORT take precedence', () => {
+    expect(parseConfig({ ...validEnv, PORT: '10000' }).port).toBe(10000);
+    expect(parseConfig({ ...validEnv, PORT: '10000', API_PORT: '4000' }).port).toBe(4000);
+  });
+
+  it('can trust platform proxy headers and use SameSite=None securely', () => {
+    const config = parseConfig({
+      ...validEnv,
+      NODE_ENV: 'production',
+      TRUST_PROXY: 'true',
+      COOKIE_SAME_SITE: 'none',
+    });
+    expect(config.trustProxy).toBe(true);
+    expect(config.cookieSameSite).toBe('none');
+    expect(config.cookieSecure).toBe(true);
+  });
+
+  it('rejects SameSite=None without a Secure cookie', () => {
+    expect(() =>
+      parseConfig({ ...validEnv, COOKIE_SAME_SITE: 'none', COOKIE_SECURE: 'false' }),
+    ).toThrow(/COOKIE_SAME_SITE=none/);
   });
 
   it('requires DATABASE_URL', () => {

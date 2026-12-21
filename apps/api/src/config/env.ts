@@ -3,6 +3,8 @@ import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 import { z } from 'zod';
 
+export type CookieSameSite = 'lax' | 'none' | 'strict';
+
 export interface AppConfig {
   nodeEnv: 'development' | 'test' | 'production';
   host: string;
@@ -11,10 +13,13 @@ export interface AppConfig {
   corsOrigins: string[];
   cookieName: string;
   cookieSecure: boolean;
+  cookieSameSite: CookieSameSite;
   sessionTtlSeconds: number;
   logLevel: string;
   rateLimitMax: number;
   authRateLimitMax: number;
+  /** Trust X-Forwarded-* headers from a hosting platform proxy. */
+  trustProxy: boolean;
 }
 
 const booleanString = z
@@ -32,7 +37,11 @@ const optionalBooleanString = z.preprocess(
 const rawEnvSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   API_HOST: z.string().trim().min(1).default('127.0.0.1'),
-  API_PORT: z.coerce.number().int().min(1).max(65535).default(3001),
+  // API_PORT wins when both are set. PORT is the conventional variable injected
+  // by hosting platforms such as Render.
+  API_PORT: z.coerce.number().int().min(1).max(65535).optional(),
+  PORT: z.coerce.number().int().min(1).max(65535).optional(),
+  TRUST_PROXY: optionalBooleanString,
   DATABASE_URL: z
     .string()
     .trim()
@@ -53,6 +62,7 @@ const rawEnvSchema = z.object({
     .regex(/^[A-Za-z0-9_-]+$/, 'COOKIE_NAME may only contain letters, numbers, underscores and dashes')
     .default('skeuo_session'),
   COOKIE_SECURE: optionalBooleanString,
+  COOKIE_SAME_SITE: z.enum(['lax', 'none', 'strict']).default('lax'),
   SESSION_TTL_HOURS: z.coerce.number().positive().max(24 * 365).default(168),
   LOG_LEVEL: z
     .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
@@ -110,19 +120,26 @@ export function parseConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   if (raw.NODE_ENV === 'production' && !cookieSecure) {
     throw new Error('Invalid environment configuration: COOKIE_SECURE must be true in production');
   }
+  if (raw.COOKIE_SAME_SITE === 'none' && !cookieSecure) {
+    throw new Error(
+      'Invalid environment configuration: COOKIE_SAME_SITE=none requires COOKIE_SECURE=true',
+    );
+  }
 
   return {
     nodeEnv: raw.NODE_ENV,
     host: raw.API_HOST,
-    port: raw.API_PORT,
+    port: raw.API_PORT ?? raw.PORT ?? 3001,
     databaseUrl: raw.DATABASE_URL,
     corsOrigins,
     cookieName: raw.COOKIE_NAME,
     cookieSecure,
+    cookieSameSite: raw.COOKIE_SAME_SITE,
     sessionTtlSeconds: Math.round(raw.SESSION_TTL_HOURS * 60 * 60),
     logLevel: raw.LOG_LEVEL,
     rateLimitMax: raw.RATE_LIMIT_MAX,
     authRateLimitMax: raw.AUTH_RATE_LIMIT_MAX,
+    trustProxy: raw.TRUST_PROXY ?? false,
   };
 }
 

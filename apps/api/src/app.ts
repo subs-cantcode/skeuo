@@ -51,7 +51,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
   const { config } = options;
   const app = Fastify({
     logger: buildLogger(config, options.logStream),
-    trustProxy: false,
+    trustProxy: config.trustProxy,
     bodyLimit: 16 * 1024,
   });
 
@@ -93,6 +93,14 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
         'RATE_LIMITED',
         `Too many requests. Try again in ${Math.max(1, Math.ceil(context.ttl / 1000))} seconds.`,
       ),
+  });
+
+  // Auth responses carry session state and must never be stored by a browser or
+  // an upstream CDN/proxy (including Vercel rewrites to the API).
+  app.addHook('onSend', async (request, reply) => {
+    if (request.url.startsWith('/api')) {
+      reply.header('Cache-Control', 'no-store');
+    }
   });
 
   app.decorateRequest('auth', null);

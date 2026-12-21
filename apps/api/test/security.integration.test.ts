@@ -38,6 +38,7 @@ describe('GET /api/health', () => {
     expect(response.headers['x-content-type-options']).toBe('nosniff');
     expect(response.headers['x-frame-options']).toBe('SAMEORIGIN');
     expect(response.headers['referrer-policy']).toBeTruthy();
+    expect(response.headers['cache-control']).toBe('no-store');
   });
 
   it('returns 503 without leaking details when the database is unreachable', async () => {

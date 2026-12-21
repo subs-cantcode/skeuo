@@ -44,7 +44,11 @@ describe('session tokens', () => {
   });
 
   it('builds restrictive HttpOnly, SameSite=Lax cookie options', () => {
-    const insecure = sessionCookieOptions({ cookieSecure: false, sessionTtlSeconds: 3600 });
+    const insecure = sessionCookieOptions({
+      cookieSecure: false,
+      cookieSameSite: 'lax',
+      sessionTtlSeconds: 3600,
+    });
     expect(insecure).toMatchObject({
       httpOnly: true,
       secure: false,
@@ -53,13 +57,32 @@ describe('session tokens', () => {
       maxAge: 3600,
     });
 
-    const secure = sessionCookieOptions({ cookieSecure: true, sessionTtlSeconds: 60 });
+    const secure = sessionCookieOptions({
+      cookieSecure: true,
+      cookieSameSite: 'lax',
+      sessionTtlSeconds: 60,
+    });
     expect(secure.secure).toBe(true);
-    expect(clearCookieOptions({ cookieSecure: true })).toMatchObject({
+    expect(clearCookieOptions({ cookieSecure: true, cookieSameSite: 'lax' })).toMatchObject({
       httpOnly: true,
       secure: true,
       sameSite: 'lax',
       path: '/',
+    });
+  });
+
+  it('can opt into SameSite=None for a separate API origin', () => {
+    expect(
+      sessionCookieOptions({
+        cookieSecure: true,
+        cookieSameSite: 'none',
+        sessionTtlSeconds: 60,
+      }),
+    ).toMatchObject({ httpOnly: true, secure: true, sameSite: 'none' });
+    expect(clearCookieOptions({ cookieSecure: true, cookieSameSite: 'none' })).toMatchObject({
+      httpOnly: true,
+      secure: true,
+      sameSite: 'none',
     });
   });
 });

@@ -14,24 +14,24 @@ export function hashSessionToken(token: string): string {
 }
 
 export function sessionCookieOptions(
-  config: Pick<AppConfig, 'cookieSecure' | 'sessionTtlSeconds'>,
+  config: Pick<AppConfig, 'cookieSecure' | 'cookieSameSite' | 'sessionTtlSeconds'>,
 ): CookieSerializeOptions {
   return {
     httpOnly: true,
     secure: config.cookieSecure,
-    sameSite: 'lax',
+    sameSite: config.cookieSameSite,
     path: '/',
     maxAge: config.sessionTtlSeconds,
   };
 }
 
 export function clearCookieOptions(
-  config: Pick<AppConfig, 'cookieSecure'>,
+  config: Pick<AppConfig, 'cookieSecure' | 'cookieSameSite'>,
 ): CookieSerializeOptions {
   return {
     httpOnly: true,
     secure: config.cookieSecure,
-    sameSite: 'lax',
+    sameSite: config.cookieSameSite,
     path: '/',
   };
 }
