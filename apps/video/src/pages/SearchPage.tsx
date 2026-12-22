@@ -3,6 +3,7 @@ import { EmptyState } from '../components/EmptyState';
 import { Pagination } from '../components/Pagination';
 import { VideoCard } from '../components/VideoCard';
 import { plural } from '../lib/format';
+import { normalizeCategory } from '../lib/categories';
 import { parsePage } from '../lib/pagination';
 import { searchVideos, SORT_LABELS, type SortKey } from '../lib/search';
 import { usePageTitle } from '../lib/usePageTitle';
@@ -21,7 +22,9 @@ export function SearchPage() {
   const sort: SortKey = SORTS.includes(requestedSort as SortKey)
     ? (requestedSort as SortKey)
     : 'relevance';
-  const category = params.get('category') ?? 'All';
+  // A refinement carried in an old link may use a superseded spelling.
+  const requestedCategory = params.get('category');
+  const category = requestedCategory ? normalizeCategory(requestedCategory) : 'All';
   const page = parsePage(params.get('page'));
 
   usePageTitle(q ? `Search: ${q}` : 'Search');
@@ -121,7 +124,7 @@ export function SearchPage() {
                 relevance, newest, oldest and most viewed.
               </p>
               <p>
-                Or <Link to="/categories">browse by category</Link> instead.
+                Or <Link to="/videos">browse by category</Link> instead.
               </p>
             </EmptyState>
           ) : result.total === 0 ? (
@@ -133,7 +136,7 @@ export function SearchPage() {
                 <Link to={refineHref({ category: undefined })}>search all categories</Link>.
               </p>
               <p>
-                <Link to="/categories">Browse categories</Link>
+                <Link to="/videos">Browse categories</Link>
               </p>
             </EmptyState>
           ) : (
@@ -143,6 +146,13 @@ export function SearchPage() {
                 {category !== 'All' ? ` in ${category}` : ''} · sorted by{' '}
                 {SORT_LABELS[sort].toLowerCase()}
               </p>
+              {result.items.some((video) => video.local) ? (
+                <p className="meta results-local">
+                  Results marked <strong>Local — Only you</strong> are files you imported
+                  into this browser. They are stored on this device and are never
+                  uploaded.
+                </p>
+              ) : null}
               <ul className="result-list">
                 {result.items.map((video) => (
                   <li key={video.id}>

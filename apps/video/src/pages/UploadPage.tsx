@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { SignInPrompt } from '../components/SignInPrompt';
+import { suggestedTagsFor } from '../lib/categories';
 import { thumbnailDataUri } from '../lib/thumbnails';
 import { usePageTitle } from '../lib/usePageTitle';
 import {
@@ -27,7 +28,7 @@ type Phase = 'idle' | 'uploading' | 'processing';
  */
 export function UploadPage() {
   usePageTitle('Upload');
-  const { profile, addDraft, toast } = useStore();
+  const { profile, authStatus, ownChannel, addDraft, toast } = useStore();
   const navigate = useNavigate();
 
   const [file, setFile] = useState<File | null>(null);
@@ -44,13 +45,28 @@ export function UploadPage() {
   const [phase, setPhase] = useState<Phase>('idle');
   const [progress, setProgress] = useState(0);
   const timer = useRef<number | null>(null);
+  const completionTimer = useRef<number | null>(null);
+  const progressValue = useRef(0);
+  const running = useRef(false);
 
   useEffect(
     () => () => {
       if (timer.current !== null) window.clearInterval(timer.current);
+      if (completionTimer.current !== null) window.clearTimeout(completionTimer.current);
     },
     [],
   );
+
+  if (authStatus === 'loading') {
+    return (
+      <>
+        <h1 className="page-title">Upload a video</h1>
+        <div className="panel panel--narrow">
+          <p role="status">Checking your session…</p>
+        </div>
+      </>
+    );
+  }
 
   if (!profile) {
     return (
@@ -59,7 +75,7 @@ export function UploadPage() {
         <SignInPrompt next="/upload">
           <p>
             Uploading required an account in 2009, and it still does here. Sign in
-            with a local profile to continue.
+            to continue.
           </p>
         </SignInPrompt>
       </>
@@ -67,8 +83,11 @@ export function UploadPage() {
   }
 
   const seed = 1000 + (file ? Math.floor(file.size % 900) : 0);
+  // Suggestions only: tags stay optional and are never added automatically.
+  const suggestedTags = suggestedTagsFor(category);
 
   const acceptFile = (candidate: File | null) => {
+    if (running.current) return;
     if (!candidate) return;
     const problems = validateVideoFile(candidate);
     setFileErrors(problems);
@@ -88,31 +107,38 @@ export function UploadPage() {
 
   const startUpload = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (running.current) return;
     const metadataErrors = validateMetadata({ title, description, category, tags });
     setErrors(metadataErrors);
     const missingFile = !file;
     if (missingFile) setFileErrors(['Choose a video file before uploading.']);
     if (!file || Object.keys(metadataErrors).length > 0) return;
 
+    running.current = true;
+    progressValue.current = 0;
     if (timer.current !== null) window.clearInterval(timer.current);
     setPhase('uploading');
     setProgress(0);
 
     timer.current = window.setInterval(() => {
-      setProgress((current) => {
-        const next = current + 6 + Math.random() * 7;
-        if (next < 100) return next;
+        // Timer side effects must stay outside state updaters: React may replay
+        // an updater, which used to schedule two drafts from a single upload.
+        const next = progressValue.current + 6 + Math.random() * 7;
+        progressValue.current = Math.min(100, next);
+        setProgress(progressValue.current);
+        if (next < 100) return;
         if (timer.current !== null) {
           window.clearInterval(timer.current);
           timer.current = null;
         }
         setPhase('processing');
-        window.setTimeout(() => {
+        completionTimer.current = window.setTimeout(() => {
+          completionTimer.current = null;
           const draft: Video = {
-            id: `local-${Date.now()}`,
+            id: `local-${crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`}`,
             title: title.trim(),
             description: description.trim() || 'No description was provided.',
-            channelId: 'me',
+            channelId: ownChannel?.id ?? 'me',
             category: category as Category,
             tags: parseTags(tags),
             durationSec: Math.round(duration),
@@ -129,8 +155,6 @@ export function UploadPage() {
           );
           navigate(`/watch/${draft.id}`);
         }, 900);
-        return 100;
-      });
     }, 150);
   };
 
@@ -145,10 +169,10 @@ export function UploadPage() {
 
       <div className="notice notice--static">
         <p>
-          <strong>No server yet.</strong> The file stays in this tab, is never
-          uploaded anywhere, and its progress bar is simulated. On this page the
-          checks mirror the server rules that Milestone 3 will enforce: MP4, WebM,
-          Ogg or QuickTime, up to {formatBytes(MAX_UPLOAD_BYTES)}.
+          <strong>Uploads are still simulated.</strong> The file stays in this
+          tab, is never uploaded anywhere, and its progress bar is simulated.
+          On this page the checks mirror the rules planned for real uploads: MP4,
+          WebM, Ogg or QuickTime, up to {formatBytes(MAX_UPLOAD_BYTES)}.
         </p>
       </div>
 
@@ -325,6 +349,9 @@ export function UploadPage() {
                 />
                 <p className="field__hint" id="upload-tags-hint">
                   Comma separated, up to {MAX_TAGS}. Tags help search, nothing else.
+                  {suggestedTags.length > 0 ? (
+                    <> Suggested for {category}: {suggestedTags.join(', ')}. All optional.</>
+                  ) : null}
                 </p>
                 {errors.tags ? (
                   <p className="field__error" id="upload-tags-error" role="alert">

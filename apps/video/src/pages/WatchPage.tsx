@@ -5,6 +5,7 @@ import { SidebarBox } from '../components/SidebarBox';
 import { SubscribeButton } from '../components/SubscribeButton';
 import { Thumbnail } from '../components/Thumbnail';
 import { VideoCard } from '../components/VideoCard';
+import { ClassicPlayer } from '../components/ClassicPlayer';
 import { channelTint } from '../lib/channel';
 import {
   formatDate,
@@ -17,6 +18,7 @@ import {
 import { moreFromChannel, relatedVideos } from '../lib/related';
 import { voteCounts } from '../lib/stats';
 import { thumbnailDataUri } from '../lib/thumbnails';
+import { formatBytes } from '../lib/validate';
 import { usePageTitle } from '../lib/usePageTitle';
 import { useStore } from '../store/AppStore';
 import { NotFoundPage } from './NotFoundPage';
@@ -90,7 +92,9 @@ export function WatchPage() {
       : Date.parse(a.createdAt) - Date.parse(b.createdAt),
   );
   const related = relatedVideos(video, videos, 12);
-  const moreFrom = channel ? moreFromChannel(channel, videos, 5) : [];
+  // The video being watched is already on the page, so it is never repeated in
+  // the rail beside it.
+  const moreFrom = channel ? moreFromChannel(channel, videos, 5, video.id) : [];
   const playlistIndex = playlist ? playlist.videoIds.indexOf(video.id) : -1;
   const playlistVideos = playlist ? videosInPlaylist(playlist.id) : [];
   const nextInPlaylist =
@@ -143,26 +147,33 @@ export function WatchPage() {
           </p>
         ) : null}
 
+        {video.local ? (
+          <p className="watch-note">
+            <strong>Local — Only you.</strong> This video was imported from this computer
+            into the browser's local library. It is never uploaded to Skeuo or anywhere
+            else, and it is visible only in this browser profile.
+          </p>
+        ) : null}
+
+        {video.local && !video.thumbnail && video.thumbnailNote ? (
+          <p className="watch-note">
+            <strong>No preview frame.</strong> {video.thumbnailNote}
+          </p>
+        ) : null}
+
         <div className="player-frame">
           {video.src ? (
-            <video
+            <ClassicPlayer
               key={video.id}
-              className="player"
-              controls
-              preload="metadata"
+              src={video.src}
+              title={video.title}
               poster={
                 posterPath && !posterBroken
                   ? posterPath
                   : thumbnailDataUri(video.thumbSeed, tint)
               }
               onEnded={handleEnded}
-            >
-              {/* No `type`: the browser picks a source it can actually decode,
-                  so an unexpected container is not rejected on a wrong MIME. */}
-              <source src={video.src} />
-              Your browser cannot play this file. Try another browser or download
-              the video.
-            </video>
+            />
           ) : (
             <div className="player-frame__placeholder">
               <p>
@@ -271,7 +282,8 @@ export function WatchPage() {
               </button>
             </div>
             <p className="meta">
-              This build has no server, so links only resolve on this machine.
+              This preview is served locally, so shared links only resolve while
+              the app is running.
             </p>
           </div>
         ) : null}
@@ -315,10 +327,32 @@ export function WatchPage() {
             <div>
               <dt>Playback:</dt>
               <dd>
-                {video.attribution ??
-                  'CC0 stand-in clip from MDN Web Docs (not the title above)'}
+                {video.local
+                  ? 'Local file from this browser’s library — never uploaded'
+                  : (video.attribution ??
+                    'CC0 stand-in clip from MDN Web Docs (not the title above)')}
               </dd>
             </div>
+            {video.local ? (
+              <>
+                <div>
+                  <dt>Source:</dt>
+                  <dd>{video.fileName ?? 'Local file'}</dd>
+                </div>
+                <div>
+                  <dt>Resolution:</dt>
+                  <dd>
+                    {video.width && video.height ? `${video.width}×${video.height}` : 'Unknown'}
+                  </dd>
+                </div>
+                {video.sizeBytes ? (
+                  <div>
+                    <dt>File size:</dt>
+                    <dd>{formatBytes(video.sizeBytes)}</dd>
+                  </div>
+                ) : null}
+              </>
+            ) : null}
             <div>
               <dt>Views:</dt>
               <dd>{formatViews(video.views)}</dd>
@@ -577,14 +611,14 @@ export function WatchPage() {
               const entryChannel = getChannel(entry.channelId);
               return (
                 <li key={entry.id} className="related-list__item">
-                  <Link to={`/watch/${entry.id}`} aria-label={entry.title}>
+                  <Link className="related-list__thumb-link" to={`/watch/${entry.id}`} aria-label={entry.title}>
                     <Thumbnail
                       video={entry}
                       tint={channelTint(entryChannel)}
                       size="compact"
                     />
                   </Link>
-                  <div>
+                  <div className="related-list__body">
                     <h3 className="related-list__title">
                       <Link to={`/watch/${entry.id}`}>{entry.title}</Link>
                     </h3>

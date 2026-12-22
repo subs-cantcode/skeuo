@@ -21,6 +21,9 @@
   --warn: #8a5a00;
   --focus: #ffbf47;
   --danger: #a3231d;
+  /* One source of truth for compact thumbs: the image and its grid column must
+     always agree, or the picture paints over the title. */
+  --thumb-compact: 96px;
 }
 
 * {
@@ -334,6 +337,8 @@ button {
 }
 
 .account {
+  min-width: 0;
+  max-width: 100%;
   font-size: 11px;
   color: var(--muted);
   flex-shrink: 0;
@@ -346,9 +351,14 @@ button {
 
 .account__menu {
   position: relative;
+  max-width: 100%;
 }
 
 .account__summary {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
   cursor: pointer;
   list-style: none;
   white-space: nowrap;
@@ -561,6 +571,9 @@ button {
   display: block;
   width: 100%;
   background: var(--chrome-dark);
+  /* The duration chip and the local badge are absolutely positioned. Clipping
+     here guarantees nothing inside a thumbnail can paint over its neighbour. */
+  overflow: hidden;
 }
 
 .thumb img {
@@ -589,12 +602,19 @@ button {
   flex-shrink: 0;
 }
 
+/* Belt and braces: a compact thumb may never paint outside its column. */
+.video-card--compact .thumb,
+.related-list__item .thumb,
+.playlist-items__row .thumb {
+  max-width: 100%;
+}
+
 .thumb--row {
   width: 120px;
 }
 
 .thumb--compact {
-  width: 96px;
+  width: var(--thumb-compact);
 }
 
 .video-card__title {
@@ -692,13 +712,30 @@ button {
 }
 
 .video-card--compact {
-  display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
+  display: flex;
   gap: 8px;
-  align-items: start;
+  align-items: flex-start;
 }
 
-.video-card--compact .video-card__body {
+.video-card--compact > .video-card__thumb-link,
+.related-list__item > .related-list__thumb-link {
+  /* The link owns the media column. Intrinsic image dimensions must never
+     enlarge it into the independently sized text column (notably in Safari). */
+  flex: 0 0 var(--thumb-compact);
+  width: var(--thumb-compact);
+  min-width: 0;
+  max-width: var(--thumb-compact);
+  overflow: hidden;
+}
+
+.video-card--compact .thumb,
+.related-list__item .thumb {
+  width: 100%;
+}
+
+.video-card--compact .video-card__body,
+.related-list__body {
+  flex: 1 1 0%;
   min-width: 0;
 }
 
@@ -828,6 +865,7 @@ button {
 }
 
 .compact-list > li {
+  min-width: 0;
   padding-bottom: 8px;
   border-bottom: 1px dotted var(--border);
 }
@@ -1159,6 +1197,7 @@ button {
   font-size: 18px;
   font-weight: bold;
   margin-bottom: 8px;
+  overflow-wrap: anywhere;
 }
 
 .player-frame {
@@ -1190,6 +1229,181 @@ button {
 
 .player-frame__placeholder a {
   color: #ffd9a0;
+}
+
+/* Original 2008–2010-style HTML5 controller. Controls stay in document flow. */
+.classic-player {
+  min-width: 0;
+  background: #000;
+  color: #222;
+}
+
+.classic-player:focus-visible,
+.classic-player .player:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.classic-player__controls {
+  display: grid;
+  grid-template-columns: 36px minmax(32px, 1fr) auto 36px 76px 36px;
+  grid-template-areas: "play seek time mute volume fullscreen";
+  align-items: center;
+  gap: 6px;
+  padding: 5px 6px;
+  border-top: 1px solid #fff;
+  border-bottom: 1px solid #999;
+  background: linear-gradient(#fafafa, #d2d2d2);
+  box-shadow: inset 0 -1px #f2f2f2;
+}
+
+.classic-player__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 32px;
+  padding: 3px;
+  color: #333;
+  cursor: pointer;
+  border: 1px solid #999;
+  border-radius: 2px;
+  background: linear-gradient(#fff, #dedede);
+  box-shadow: inset 1px 1px #fff, inset -1px -1px #c1c1c1;
+}
+
+.classic-player__button:hover { background: linear-gradient(#fff, #cbd8eb); }
+.classic-player__button:active {
+  background: #ccc;
+  box-shadow: inset 1px 1px 2px #888;
+}
+.classic-player__button svg { flex: none; }
+.classic-player__play { grid-area: play; }
+.classic-player__seek { grid-area: seek; }
+.classic-player__time { grid-area: time; }
+.classic-player__mute { grid-area: mute; }
+.classic-player__volume,
+.classic-player__device-volume { grid-area: volume; }
+.classic-player__fullscreen { grid-area: fullscreen; }
+
+.classic-player__time {
+  font: 11px/1.4 Verdana, Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.classic-player__range {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  min-width: 0;
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(to right, #4169A8 0 var(--level), #b7b7b7 var(--level) 100%) center / 100% 10px no-repeat;
+}
+
+.classic-player__range::-webkit-slider-runnable-track {
+  height: 10px;
+  border: 1px solid #777;
+  box-shadow: inset 0 1px 2px #555;
+  background: transparent;
+}
+.classic-player__range::-moz-range-track {
+  height: 8px;
+  border: 1px solid #777;
+  box-shadow: inset 0 1px 2px #555;
+  background: transparent;
+}
+.classic-player__range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 13px;
+  height: 18px;
+  margin-top: -5px;
+  border: 1px solid #686868;
+  border-radius: 2px;
+  background: linear-gradient(to right, #fff, #c4c4c4);
+  box-shadow: inset 1px 1px #fff, 0 1px 1px #777;
+}
+.classic-player__range::-moz-range-thumb {
+  width: 11px;
+  height: 16px;
+  border: 1px solid #686868;
+  border-radius: 2px;
+  background: linear-gradient(to right, #fff, #c4c4c4);
+  box-shadow: inset 1px 1px #fff, 0 1px 1px #777;
+}
+.classic-player__range:disabled { cursor: default; opacity: 0.55; }
+.classic-player__device-volume { font-size: 10px; line-height: 1.4; color: #444; }
+
+.classic-player__footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 2px 8px;
+  background: #eee;
+  font-size: 10.5px;
+}
+.classic-player__help { min-width: 0; flex: 1 1 140px; }
+.classic-player__help summary {
+  min-height: 32px;
+  cursor: pointer;
+  line-height: 32px;
+}
+.classic-player__help p { max-width: 68ch; margin: 4px 0 8px; overflow-wrap: anywhere; }
+.classic-player__fallback {
+  border: 0;
+  padding: 0;
+  min-height: 32px;
+  color: var(--link);
+  font: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.classic-player__fallback:hover { text-decoration: underline; }
+.classic-player__status {
+  margin: 0;
+  padding: 6px 8px;
+  background: #f2f2f2;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.classic-player__status:empty { display: none; }
+
+.classic-player:fullscreen {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+.classic-player:fullscreen .player {
+  flex: 1 1 0%;
+  min-height: 0;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+.classic-player:fullscreen > :not(.player) { flex: none; }
+
+@media (max-width: 560px) {
+  .classic-player__controls {
+    grid-template-columns: 44px minmax(0, 1fr) 44px 44px;
+    grid-template-areas: "seek seek seek seek" "play time mute fullscreen" "volume volume volume volume";
+    gap: 2px 6px;
+  }
+  .classic-player__button { min-height: 44px; }
+  .classic-player__range { height: 44px; }
+  .classic-player__volume { max-width: 140px; justify-self: end; }
+  .classic-player__device-volume { justify-self: end; }
+  .classic-player__time { text-align: center; }
+  .classic-player__help summary { min-height: 44px; line-height: 44px; }
+  .classic-player__fallback { min-height: 44px; }
 }
 
 .byline {
@@ -1271,6 +1485,12 @@ button {
 .description__meta dt {
   color: var(--muted);
   font-weight: normal;
+}
+
+.description__meta dd {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .tag-list {
@@ -1475,8 +1695,8 @@ button {
 }
 
 .related-list__item {
-  display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
+  display: flex;
+  align-items: flex-start;
   gap: 8px;
   padding: 6px 0;
   border-bottom: 1px dotted var(--border);
@@ -1486,11 +1706,26 @@ button {
   border-bottom: 0;
 }
 
+.related-list__item > div {
+  min-width: 0;
+}
+
+.related-list__item .thumb {
+  align-self: start;
+}
+
 .related-list__title {
   font-size: 12px;
   font-weight: bold;
   line-height: 1.35;
   margin: 0 0 2px;
+  overflow-wrap: anywhere;
+}
+
+.related-list__item .meta,
+.video-card__meta,
+.video-card__note {
+  overflow-wrap: anywhere;
 }
 
 /* ---------- channel page ---------- */
@@ -1765,7 +2000,7 @@ button {
 
 .playlist-items__row {
   display: grid;
-  grid-template-columns: 22px 96px minmax(0, 1fr) auto;
+  grid-template-columns: 22px var(--thumb-compact) minmax(0, 1fr) auto;
   gap: 8px;
   align-items: center;
   padding: 8px 0;
@@ -1957,6 +2192,30 @@ button {
   cursor: pointer;
 }
 
+/* ---------- information pages ---------- */
+
+.info-page {
+  max-width: 740px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.info-page section {
+  margin-top: 20px;
+}
+
+.info-page h2 {
+  border-bottom: 1px solid var(--border-soft);
+  padding-bottom: 5px;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.info-page section p {
+  margin-bottom: 10px;
+  line-height: 1.6;
+}
+
 /* ---------- footer ---------- */
 
 .site-footer {
@@ -1965,6 +2224,25 @@ button {
   margin-top: 26px;
   padding: 16px 0 12px;
   font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.site-footer__brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 14px;
+  color: var(--link);
+  font-size: 16px;
+  font-weight: bold;
+  text-shadow: 0 1px #fff;
+}
+
+.site-footer__brand span {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: normal;
 }
 
 .site-footer__columns {
@@ -1973,6 +2251,10 @@ button {
   gap: 16px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--border-soft);
+}
+
+.site-footer__columns > section {
+  min-width: 0;
 }
 
 .site-footer__heading {
@@ -1985,9 +2267,10 @@ button {
   padding: 1px 0;
 }
 
-.site-footer__note {
-  color: var(--muted);
-  font-size: 10.5px;
+.site-footer a {
+  display: inline-block;
+  min-height: 24px;
+  padding: 3px 0;
 }
 
 .site-footer__legal {
@@ -2014,22 +2297,36 @@ button {
     margin-top: 6px;
   }
 
-  .thumb--compact {
-    width: 112px;
+  :root {
+    --thumb-compact: 112px;
   }
-
-  
 }
 
 @media (max-width: 720px) {
+  /* Wrap instead of hiding links behind a horizontal scroll: on a phone there
+     is no affordance for a sideways-scrolling strip. */
+  .nav-bar__inner {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+
   .nav-bar__list {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
+    flex: 1 1 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+    order: 1;
+  }
+
+  .nav-bar__upload {
+    order: 2;
+    margin-left: auto;
   }
 
   .nav-bar__link {
     white-space: nowrap;
+    min-height: 34px;
+    display: flex;
+    align-items: center;
   }
 
   .strip {
@@ -2078,22 +2375,17 @@ button {
     width: 96px;
   }
 
+  :root {
+    --thumb-compact: 80px;
+  }
+
   .playlist-items__row {
-    grid-template-columns: 18px 80px minmax(0, 1fr);
+    grid-template-columns: 18px var(--thumb-compact) minmax(0, 1fr);
   }
 
   .playlist-items__actions {
     grid-column: 1 / -1;
     justify-content: flex-start;
-  }
-
-  .playlist-items__row .thumb--compact,
-  .related-list__item .thumb--compact {
-    width: 80px;
-  }
-
-  .related-list__item {
-    grid-template-columns: 80px minmax(0, 1fr);
   }
 
   .watch-title {
@@ -2113,6 +2405,59 @@ button {
     left: 8px;
     right: 8px;
     max-width: none;
+  }
+
+  /* Every tab stays visible; wrapping beats a hidden horizontal strip. */
+  .tabs {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+
+  .account__list {
+    max-width: calc(100vw - 16px);
+  }
+
+  /* Comfortable touch targets without changing the era's proportions. */
+  .button,
+  .search-form__button,
+  .tabs__tab,
+  .field input,
+  .field select,
+  .search-form__input,
+  .inline-form input {
+    min-height: 32px;
+  }
+
+  .button,
+  .search-form__button,
+  .tabs__tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .account__list li a,
+  .account__list li button {
+    padding: 8px 10px;
+  }
+
+  /* Text-styled controls and selects are easy to miss with a thumb. */
+  select,
+  summary,
+  .link-button {
+    min-height: 32px;
+  }
+
+  .link-button {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .notice__close {
+    top: 2px;
+    right: 2px;
+    min-width: 32px;
+    min-height: 32px;
   }
 }
 
@@ -2136,6 +2481,165 @@ button {
   .logo__img {
     width: 120px;
   }
+}
+
+/* ---------- local (imported) video markers ---------- */
+
+/* Shown instead of Subscribe on your own channel: a label, not a control. */
+.button--own {
+  background: #eceff2;
+  border-color: var(--border-soft);
+  color: var(--muted);
+  cursor: default;
+}
+
+.thumb__badge {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  /* On a phone this badge is wider than the compact thumbnail, so it is capped
+     to the frame and ellipsised rather than growing over the next column. */
+  max-width: calc(100% - 8px);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding: 1px 5px;
+  background: #1f3a5f;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: bold;
+  line-height: 1.35;
+  letter-spacing: 0.2px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+.video-card__note--local {
+  font-style: normal;
+  font-weight: bold;
+  color: var(--brand-dark);
+}
+
+.results-local {
+  margin: 0 0 8px;
+  padding: 5px 8px;
+  border: 1px solid var(--border-soft);
+  background: #f6f5f1;
+}
+
+/* ---------- my videos (local library) ---------- */
+
+.library-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.library-head .page-title {
+  margin-bottom: 6px;
+}
+
+.library-storage {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.library-storage .progress {
+  margin: 4px 0 6px;
+}
+
+.library-progress-wrap {
+  margin-top: 10px;
+}
+
+.library-progress {
+  list-style: none;
+  margin: 0 0 4px;
+  padding: 0;
+  border: 1px solid var(--border-soft);
+}
+
+.library-progress li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 3px 8px;
+  border-bottom: 1px solid var(--border-soft);
+  font-size: 11.5px;
+}
+
+.library-progress li:last-child {
+  border-bottom: 0;
+}
+
+.library-progress__name {
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.library-progress__stage {
+  color: var(--muted);
+  text-align: right;
+}
+
+.library-progress li.is-error .library-progress__stage {
+  color: var(--danger);
+  font-weight: bold;
+}
+
+.library-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.library-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--border-soft);
+  background: #fff;
+}
+
+.library-card__facts {
+  margin: 0;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.library-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 0;
+  font-size: 11.5px;
+}
+
+.library-form {
+  display: grid;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.library-form .field {
+  margin: 0;
+}
+
+.library-form__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.library-confirm {
+  color: var(--danger);
+  font-weight: bold;
 }
 
 @media (prefers-reduced-motion: reduce) {

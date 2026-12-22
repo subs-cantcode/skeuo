@@ -25,10 +25,10 @@ phones the rail moves below the main column.
 - **Observed:** two rows — utility (locale, Sign Up, QuickList, Help, Sign In)
   and primary (Home Videos Shows Channels Community + Upload).
 - **Decided:** one utility row (brand, search, account links) and one primary
-  nav row with Home / Videos / Subscriptions / Channels / Categories / Upload.
+  nav row with Home / Videos / My Videos / Subscriptions / Channels / Playlists + Upload.
   `QuickList` is replaced by `Playlists`, because that is the feature this app
-  actually has and it matches the era's "queue" idea. Category browsing is a
-  dropdown-style page rather than a nested menu.
+  actually has and it matches the era's "queue" idea. Category browsing lives
+  within Videos; legacy `/categories` URLs redirect there.
 - Search lives in the header on every page, as observed. It is a real form
   that navigates to `/results`.
 
@@ -147,7 +147,8 @@ to pull users back, and watch-time analytics.
 | Frontend routes and navigation | Done (Milestone 1) |
 | Search, sort, pagination | Done (client-side over mock data) |
 | HTML5 playback, comments, votes, playlists, subscriptions | Done, persisted in `localStorage` and labelled as local |
-| Accounts, database, real video storage, transcoding | Not started (Milestone 2–3) |
+| Accounts, channels, sessions (v0.3.0) | Done (PostgreSQL via `apps/api`) |
+| Shared social data, real video storage, transcoding | Not started (Milestone 2–3) |
 | Moderation, rate limits, deployment hardening | Not started (Milestone 4) |
 
 Nothing in the UI claims a server exists where it does not.

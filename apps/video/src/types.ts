@@ -4,11 +4,12 @@ export const CATEGORIES = [
   'Education',
   'Entertainment',
   'Film & Animation',
+  'Fitness & Health',
   'Gaming',
   'How to & Style',
   'Music',
   'News & Politics',
-  'Nonprofits & Activism',
+  'Non-profit & Activism',
   'People & Blogs',
   'Pets & Animals',
   'Science & Technology',
@@ -51,8 +52,22 @@ export interface Video {
    * exists. When absent, the generated SVG artwork from `thumbSeed` is used.
    */
   thumbnail?: string;
+  /**
+   * Explanation shown when a preview frame could not be captured and the
+   * generated artwork is standing in for it.
+   */
+  thumbnailNote?: string;
   /** True when the item is a local (frontend-only) draft. */
   localDraft?: boolean;
+  /** True for a video imported into this browser's own library (IndexedDB). */
+  local?: boolean;
+  /** Pixel dimensions of an imported file. */
+  width?: number;
+  height?: number;
+  /** Size of the imported file in bytes. */
+  sizeBytes?: number;
+  /** Original filename of an imported file, shown for context. */
+  fileName?: string;
   /**
    * True for fictional demonstration entries. Their title, description,
    * duration and view count are invented, and playback uses a stand-in clip.
@@ -84,7 +99,9 @@ export interface Playlist {
 export type Vote = 'up' | 'down';
 
 export interface User {
-  name: string;
+  id: string;
+  email: string;
+  displayName: string;
   handle: string;
 }
 

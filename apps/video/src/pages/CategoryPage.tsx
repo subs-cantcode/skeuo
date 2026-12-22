@@ -8,6 +8,7 @@ import { paginate, parsePage } from '../lib/pagination';
 import { sortVideos, type VideoSort } from '../lib/sort';
 import { usePageTitle } from '../lib/usePageTitle';
 import { useStore } from '../store/AppStore';
+import { normalizeCategory } from '../lib/categories';
 import { CATEGORIES, type Category } from '../types';
 import { NotFoundPage } from './NotFoundPage';
 
@@ -23,7 +24,9 @@ export function CategoryPage() {
   const { videos } = useStore();
 
   // React Router already decodes parameters.
-  const category = raw ?? '';
+  // Old links and stored drafts may use a superseded spelling; normalise before
+  // deciding whether the category exists.
+  const category = normalizeCategory(raw ?? '');
   const isKnown = (CATEGORIES as readonly string[]).includes(category);
   usePageTitle(isKnown ? category : 'Category not found');
 
@@ -53,7 +56,7 @@ export function CategoryPage() {
     <>
       <div className="breadcrumb">
         <Link to="/">Home</Link> <span aria-hidden="true">›</span>{' '}
-        <Link to="/categories">Categories</Link> <span aria-hidden="true">›</span>{' '}
+        <Link to="/videos">Videos</Link> <span aria-hidden="true">›</span>{' '}
         {category}
       </div>
       <h1 className="page-title">{category}</h1>
@@ -66,7 +69,7 @@ export function CategoryPage() {
       {paged.items.length === 0 ? (
         <EmptyState title="Nothing in this category yet">
           <p>
-            No videos have been added here. <Link to="/categories">Try another category</Link>.
+            No videos have been added here. <Link to="/videos">Try another category</Link>.
           </p>
         </EmptyState>
       ) : (

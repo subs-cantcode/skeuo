@@ -16,11 +16,23 @@ type Tab = (typeof TABS)[number];
 export function ChannelPage() {
   const { id } = useParams();
   const [params] = useSearchParams();
-  const { getChannel, videos, playlists, profile } = useStore();
+  const { getChannel, videos, playlists, profile, authStatus, isOwnChannel } = useStore();
 
-  // "me" resolves through the store's own channel, which only exists signed in.
+  // "me" resolves to the authenticated account's channel from the API.
   const channel = id ? getChannel(id) : undefined;
+  const ownChannel = channel ? isOwnChannel(channel.id) : false;
   usePageTitle(channel ? channel.name : 'Channel not found');
+
+  if (id === 'me' && authStatus === 'loading') {
+    return (
+      <>
+        <h1 className="page-title">Your channel</h1>
+        <div className="panel panel--narrow">
+          <p role="status">Checking your session…</p>
+        </div>
+      </>
+    );
+  }
 
   if (id === 'me' && !profile) {
     return (
@@ -28,8 +40,8 @@ export function ChannelPage() {
         <h1 className="page-title">Your channel</h1>
         <SignInPrompt next="/channel/me">
           <p>
-            Sign in with a local profile to create a channel page, upload videos and
-            comment under a name.
+            Sign in to view your channel page, upload videos and comment under your
+            account.
           </p>
         </SignInPrompt>
       </>
@@ -159,10 +171,10 @@ export function ChannelPage() {
             Individual subscriber lists are private, as they were on the original
             site. This count is a sample figure for the demo catalog.
           </p>
-          {channel.id === 'me' ? (
+          {ownChannel ? (
             <p className="meta">
-              Your local profile has no subscribers yet because there is no server to
-              record them.
+              Your channel has no subscribers yet because subscriptions are still stored
+              in this browser and are not synced to the server.
             </p>
           ) : null}
         </section>

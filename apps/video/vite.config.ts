@@ -8,6 +8,12 @@ export default defineConfig({
     // The workspace's browser automation only opens http://localhost, so bind IPv4
     // too. 127.0.0.1 is loopback only, so this stays local; do not add --host.
     host: '127.0.0.1',
+    proxy: {
+      '/api': {
+        target: 'http://127.0.0.1:3001',
+        changeOrigin: false,
+      },
+    },
   },
   test: {
     environment: 'jsdom',

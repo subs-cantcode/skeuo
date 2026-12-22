@@ -10,16 +10,16 @@ not receive security updates.
 Skeuo is an independent open-source project. If you find a security issue,
 please report it privately rather than opening a public issue.
 
-For now, the application is a frontend-only prototype, so its practical attack
-surface is limited to the browser bundle and any local browser storage it uses.
-Report browser-side issues (for example, stored-data handling or XSS-prone
-patterns) through the project's private contact route if one exists, or open a
-private security advisory on the repository if that feature is available.
+Since v0.3.0 the project includes a Fastify API and PostgreSQL database for
+accounts, channels and sessions, alongside the React frontend and browser-local
+video library. Report issues through the project's private contact route if one
+exists, or open a private security advisory on the repository if that feature is
+available.
 
-Once a backend exists, reports should include:
+Please include:
 
 - What you found
-- The affected component or endpoint
+- The affected component, page or API endpoint
 - Steps to reproduce
 - The impact you expect
 
@@ -30,10 +30,11 @@ infrastructure.
 
 The project aims to handle, at minimum:
 
-- Input validation on both client and server once a server exists
-- Authentication and session handling
-- Authorization for every mutation
-- Safe handling of uploaded files
+- Input validation on client and server (Zod on API request bodies)
+- Argon2id password hashing, hashed session tokens, cookie and CSRF-origin controls
+- Authentication and authorization; server-side authorization for shared mutations
+  as features move out of browser-local storage
+- Safe handling of uploaded files once real uploads exist
 - Dependency and supply-chain hygiene
 
 ## What we do not promise

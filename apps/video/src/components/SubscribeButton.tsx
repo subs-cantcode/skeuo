@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
+import { LIBRARY_CHANNEL_ID } from '../lib/library';
 import { useStore } from '../store/AppStore';
 
 interface SubscribeButtonProps {
@@ -10,14 +11,24 @@ interface SubscribeButtonProps {
  * Subscribe/unsubscribe. The era required an account for this, so signed-out
  * visitors get an honest sign-in link carrying a return path.
  *
- * This runs against a local profile in Milestone 1; it is not authentication.
+ * Signing in uses the server account; the subscription list itself is still
+ * kept in this browser for now.
  */
 export function SubscribeButton({ channelId, small = false }: SubscribeButtonProps) {
-  const { profile, isSubscribed, toggleSubscribe, toast, getChannel } = useStore();
+  const { profile, isSubscribed, toggleSubscribe, toast, getChannel, isOwnChannel } = useStore();
   const location = useLocation();
   const channel = getChannel(channelId);
   const subscribed = isSubscribed(channelId);
   const className = `button button--small${subscribed ? '' : ' button--primary'}`;
+
+  // Your own channel cannot be subscribed to, so the control becomes a label.
+  if (isOwnChannel(channelId)) {
+    return (
+      <span className="button button--small button--own">
+        {channelId === LIBRARY_CHANNEL_ID ? 'My library' : 'My channel'}
+      </span>
+    );
+  }
 
   if (!profile) {
     return (
